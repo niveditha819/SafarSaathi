@@ -1,0 +1,12 @@
+{
+  "name": "safarsaathi",
+  "private": true,
+  "scripts": {
+    "dev": "npx concurrently -k -n api,web -c cyan,green \"uv --directory backend run uvicorn app.main:app --reload --port 8000\" \"npm --prefix frontend run dev\"",
+    "demo": "cross-env DEMO_MODE=true npm run dev"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3"
+  }
+}

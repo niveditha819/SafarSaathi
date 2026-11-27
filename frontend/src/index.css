@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand — deep teal: trust, transit */
+  --color-brand-50:  #effaf8;
+  --color-brand-100: #d7f2ed;
+  --color-brand-200: #b0e4db;
+  --color-brand-500: #14a38e;
+  --color-brand-600: #0f8573;
+  --color-brand-700: #0d6b5e;
+  --color-brand-900: #0a3f38;
+
+  /* Accent — saffron: alerts, highlights (sparingly) */
+  --color-accent-100: #fff4d6;
+  --color-accent-500: #f5a524;
+  --color-accent-600: #d98a0b;
+
+  /* Ink & surfaces */
+  --color-ink-900: #0f172a;
+  --color-ink-700: #334155;
+  --color-ink-500: #64748b;
+  --color-ink-300: #cbd5e1;
+  --color-surface:     #ffffff;
+  --color-surface-alt: #f6f8fa;
+  --color-line:        #e5e9ef;
+
+  /* Status */
+  --color-success-600: #15803d;
+  --color-warning-600: #b45309;
+  --color-danger-600:  #b91c1c;
+  --color-info-600:    #1d4ed8;
+
+  /* Mode colours (icons/chips only) */
+  --color-mode-metro: #7c3aed;
+  --color-mode-bus:   #2563eb;
+  --color-mode-cab:   #0f172a;
+  --color-mode-auto:  #ca8a04;
+  --color-mode-bike:  #db2777;
+
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px rgb(15 23 42 / 0.06);
+  --shadow-pop:  0 12px 40px rgb(15 23 42 / 0.18);
+}
+
+html { font-family: var(--font-sans); color: var(--color-ink-900); background: var(--color-surface-alt); }
+:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
