@@ -1,0 +1,3 @@
+stop_id,stop_name,stop_lat,stop_lon
+STN_HOME,Home station,12.9100,77.5030
+STN_DEST,Destination station,12.9330,77.6200

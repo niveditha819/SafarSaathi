@@ -8,12 +8,7 @@ IST = ZoneInfo("Asia/Kolkata")
 
 def door_to_door(raw: RawOption) -> int:
     """Compute door-to-door travel minutes for a raw option."""
-    return (
-        raw.access_walk_min
-        + raw.effective_wait_min
-        + raw.in_vehicle_min
-        + raw.egress_walk_min
-    )
+    return raw.access_walk_min + raw.effective_wait_min + raw.in_vehicle_min + raw.egress_walk_min
 
 
 def period_for(now: datetime, raining: bool) -> Period:

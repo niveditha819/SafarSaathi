@@ -1,0 +1,83 @@
+{
+  "user": {
+    "id": "demo-user",
+    "name": "Niveditha",
+    "email": "demo@safarsaathi.app",
+    "home": {
+      "label": "JSS hostel",
+      "lat": 12.9033,
+      "lng": 77.4996
+    }
+  },
+  "rules": {
+    "max_budget_inr": 500,
+    "preferred_modes": ["METRO"],
+    "avoid_modes": [],
+    "buffer_min": 10,
+    "max_walk_min": 15,
+    "rain_avoid_two_wheeler": true,
+    "voice_enabled": true,
+    "home_label": "JSS hostel"
+  },
+  "events": [
+    {
+      "id": "evt-dbms",
+      "title": "DBMS class",
+      "start": "10:00",
+      "location": "Koramangala, Bengaluru",
+      "dest": { "lat": 12.9352, "lng": 77.6245 },
+      "organizer_email": "prof.rao@example.edu"
+    },
+    {
+      "id": "evt-lab",
+      "title": "Project lab",
+      "start": "14:00",
+      "location": "Indiranagar, Bengaluru",
+      "dest": { "lat": 12.9719, "lng": 77.6412 },
+      "organizer_email": "lab.coord@example.edu"
+    },
+    {
+      "id": "evt-gym",
+      "title": "Gym",
+      "start": "18:30",
+      "location": "HSR Layout, Bengaluru",
+      "dest": { "lat": 12.9116, "lng": 77.6474 },
+      "organizer_email": null
+    }
+  ],
+  "routes": {
+    "DRIVE": { "eta_min": 46, "distance_km": 21.5 },
+    "TWO_WHEELER": { "eta_min": 31, "distance_km": 19.8 },
+    "WALK_TO_STATION": { "eta_min": 7, "station_id": "STN_HOME" },
+    "TRANSIT_BUS": { "eta_min": 55, "walk_min": 18 }
+  },
+  "weather": {
+    "rain_prob": 0.7,
+    "precip_mm_h": 2.0,
+    "hourly": [
+      { "time": "08:00", "rain_prob": 0.65, "precip_mm_h": 1.6 },
+      { "time": "09:00", "rain_prob": 0.70, "precip_mm_h": 2.0 },
+      { "time": "10:00", "rain_prob": 0.70, "precip_mm_h": 2.0 },
+      { "time": "11:00", "rain_prob": 0.55, "precip_mm_h": 1.2 },
+      { "time": "12:00", "rain_prob": 0.40, "precip_mm_h": 0.6 },
+      { "time": "13:00", "rain_prob": 0.25, "precip_mm_h": 0.0 }
+    ]
+  },
+  "transit": {
+    "origin_station": { "id": "STN_HOME", "name": "Home station", "lat": 12.9100, "lng": 77.5030 },
+    "dest_station": { "id": "STN_DEST", "name": "Destination station", "lat": 12.9330, "lng": 77.6200 },
+    "access_walk_min": 7,
+    "in_vehicle_min": 24,
+    "egress_walk_min": 5,
+    "fare_inr": 45
+  },
+  "rides": [
+    { "app": "Uber", "mode": "CAB", "price_inr": 320, "surge": true, "pickup_min": 6, "trip_min": 46 },
+    { "app": "Ola", "mode": "AUTO", "price_inr": 180, "surge": false, "pickup_min": 5, "trip_min": 42 },
+    { "app": "Rapido", "mode": "BIKE_TAXI", "price_inr": 110, "surge": false, "pickup_min": 4, "trip_min": 31 }
+  ],
+  "bus": {
+    "fare_inr": 30
+  },
+  "en_route_eta_remaining_min": 18
+}

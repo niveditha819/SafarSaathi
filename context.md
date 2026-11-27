@@ -283,10 +283,10 @@ Errors: `{"error": {"code": "STRING", "message": "human text"}}` with the correc
 | 0 | Repo scaffold & tooling | ✅ Done | Ruff, mypy, pytest, eslint, tsc, vitest, :8000 & :5173 green |
 | 1 | UI shell, design system & header | ✅ Done | TopNav, HeaderHero, all 6 pages on mock data, 17 Vitest tests green |
 | 2 | Decision engine | ✅ Done | Golden test (0.0185 / 0.4939 / 0.785, 09:14 & 09:05), 99% cov, mypy --strict |
-| 3 | MCP servers: route & weather | ⬜ Not started | |
-| 4 | MCP servers: transit, ride & notify | ⬜ Not started | |
-| 5 | Backend API & repository | ⬜ Not started | |
-| 6 | AI agent orchestrator & calendar | ⬜ Not started | |
+| 3 | MCP servers: route & weather | ✅ Done | Mock + Google/Open-Meteo providers, clock.py, rainy_morning.json |
+| 4 | MCP servers: transit, ride & notify | ✅ Done | GTFS index + fixture feed, fare table + OCR, approval-gated notify |
+| 5 | Backend API & repository | ✅ Done | MemoryRepo + DynamoRepo (moto), McpHub, planner, all /api routers |
+| 6 | AI agent orchestrator & calendar | ✅ Done | Calendar MCP, LlmClient, validate.py, Orchestrator + fallbacks |
 | 7 | Frontend ↔ backend integration | ⬜ Not started | |
 | 8 | Alerts, voice, running-late & approval | ⬜ Not started | |
 | 9 | Polish, accessibility & demo mode | ⬜ Not started | |

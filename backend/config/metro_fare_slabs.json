@@ -1,0 +1,10 @@
+{
+  "_note": "VERIFY before demo — placeholder Namma Metro distance slabs",
+  "slabs": [
+    { "max_km": 2.0, "fare_inr": 10 },
+    { "max_km": 6.0, "fare_inr": 20 },
+    { "max_km": 10.0, "fare_inr": 30 },
+    { "max_km": 15.0, "fare_inr": 45 },
+    { "max_km": 999.0, "fare_inr": 60 }
+  ]
+}
