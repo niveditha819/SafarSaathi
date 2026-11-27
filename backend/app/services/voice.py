@@ -12,6 +12,25 @@ logger = logging.getLogger(__name__)
 _logged_mock_voice = False
 
 CACHE_DIR = Path(__file__).resolve().parents[2] / ".cache" / "audio"
+DEFAULT_MONIKA_VOICE_ID = "1qEiC6qsybMkmnNdVMbK"
+VOICE_ALIASES: dict[str, str] = {
+    "monika": DEFAULT_MONIKA_VOICE_ID,
+    "monica": DEFAULT_MONIKA_VOICE_ID,
+    "minica": DEFAULT_MONIKA_VOICE_ID,
+    "monika sogam": DEFAULT_MONIKA_VOICE_ID,
+}
+
+
+def resolve_voice_id(voice_id: str) -> str:
+    cleaned = voice_id.strip()
+    if not cleaned:
+        return DEFAULT_MONIKA_VOICE_ID
+    return VOICE_ALIASES.get(cleaned.lower(), cleaned)
+
+
+def format_speech_text(text: str) -> str:
+    """Normalise currency/abbreviations so TTS reads naturally."""
+    return text.replace("₹", "rupees ").replace(" min", " minutes")
 
 
 class AudioStore(Protocol):
@@ -75,12 +94,14 @@ class ElevenLabsVoice:
         store: LocalAudioStore | S3AudioStore,
     ) -> None:
         self._api_key = api_key
-        self._voice_id = voice_id or "21m00Tcm4TlvDq8ikWAM"
+        self._voice_id = resolve_voice_id(voice_id)
         self._model_id = model_id
         self._store = store
 
     async def synthesize(self, text: str) -> str | None:
-        audio_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        spoken = format_speech_text(text)
+        cache_key = f"{self._voice_id}:{self._model_id}:{spoken}"
+        audio_hash = hashlib.sha256(cache_key.encode("utf-8")).hexdigest()
         if isinstance(self._store, LocalAudioStore) and self._store.exists(audio_hash):
             return f"/api/voice/audio/{audio_hash}.mp3"
 
@@ -89,7 +110,16 @@ class ElevenLabsVoice:
             "xi-api-key": self._api_key,
             "Accept": "audio/mpeg",
         }
-        payload = {"text": text, "model_id": self._model_id}
+        payload = {
+            "text": spoken,
+            "model_id": self._model_id,
+            "voice_settings": {
+                "stability": 0.45,
+                "similarity_boost": 0.78,
+                "style": 0.25,
+                "use_speaker_boost": True,
+            },
+        }
         try:
             async with httpx.AsyncClient(timeout=15.0) as client:
                 resp = await client.post(url, headers=headers, json=payload)
@@ -105,7 +135,7 @@ class ElevenLabsVoice:
 def get_voice_service(settings: Settings | None = None) -> VoiceService:
     global _logged_mock_voice
     cfg = settings or get_settings()
-    if not cfg.demo_mode and cfg.elevenlabs_api_key:
+    if cfg.elevenlabs_api_key:
         store: LocalAudioStore | S3AudioStore
         if cfg.app_env == "prod" and cfg.audio_bucket:
             store = S3AudioStore(cfg.audio_bucket, cfg.aws_region)

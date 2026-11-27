@@ -77,7 +77,7 @@ class Settings(BaseSettings):
 
     # Voice
     elevenlabs_api_key: str = ""
-    elevenlabs_voice_id: str = ""
+    elevenlabs_voice_id: str = "1qEiC6qsybMkmnNdVMbK"
     elevenlabs_model_id: str = "eleven_multilingual_v2"
 
     # Web Push

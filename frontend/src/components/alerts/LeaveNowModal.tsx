@@ -4,6 +4,7 @@ import { ModeIcon } from "@/components/trip/ModeIcon";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { formatInr, formatMinutes, modeLabel } from "@/lib/format";
+import { playVoiceAlert } from "@/lib/voice";
 import type { Trip } from "@/lib/types";
 
 export interface LeaveNowModalProps {
@@ -34,34 +35,13 @@ export function LeaveNowModal({
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const spokenText = voiceText ?? `Time to leave. ${trip.explanation}`;
 
-  const playBrowserSpeech = () => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(spokenText);
-      const voices = window.speechSynthesis.getVoices?.() ?? [];
-      const indianVoice = voices.find((v) => v.lang.toLowerCase().includes("en-in"));
-      if (indianVoice) {
-        utterance.voice = indianVoice;
-      }
-      utterance.lang = "en-IN";
-      utterance.rate = 1;
-      window.speechSynthesis.speak(utterance);
-    }
-  };
-
   const playAlert = () => {
     setAutoplayBlocked(false);
-    if (audioUrl) {
-      const audio = new Audio(audioUrl);
-      const result = audio.play();
-      if (result && typeof result.catch === "function") {
-        result.catch(() => {
-          setAutoplayBlocked(true);
-        });
+    void playVoiceAlert(spokenText, audioUrl).then((ok) => {
+      if (!ok) {
+        setAutoplayBlocked(true);
       }
-      return;
-    }
-    playBrowserSpeech();
+    });
   };
 
   useEffect(() => {

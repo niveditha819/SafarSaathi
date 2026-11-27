@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { formatInr, formatMinutes, formatTime, modeLabel } from "@/lib/format";
+import { speakBrowserFallback } from "@/lib/voice";
 import type { Trip } from "@/lib/types";
 import { LeaveAtBadge } from "./LeaveAtBadge";
 import { ModeIcon } from "./ModeIcon";
@@ -27,12 +28,7 @@ export function TripCard({
       onPlayVoice(trip.explanation);
       return;
     }
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(trip.explanation);
-      utterance.lang = "en-IN";
-      window.speechSynthesis.speak(utterance);
-    }
+    speakBrowserFallback(trip.explanation);
   };
 
   const surgingAlt = trip.options.find((o) => o.surge && o.costInr > trip.best.costInr);

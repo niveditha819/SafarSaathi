@@ -27,5 +27,6 @@ async def get_health() -> dict[str, object]:
             "ocr": "claude" if settings.anthropic_api_key else "disabled",
             "mail": "gmail" if (not settings.demo_mode and has_google_oauth) else "mock",
             "calendar": "google" if (not settings.demo_mode and has_google_oauth) else "mock",
+            "voice": "elevenlabs-monika" if settings.elevenlabs_api_key else "browser-speech",
         },
     }

@@ -41,6 +41,7 @@ import {
   formatTime,
   modeLabel,
 } from "@/lib/format";
+import { playVoiceAlert, speakBrowserFallback } from "@/lib/voice";
 
 export default function Dashboard() {
   const { showToast } = useToast();
@@ -127,20 +128,12 @@ export default function Dashboard() {
   const playVoiceForTrip = async (tripId: string, fallbackText: string) => {
     try {
       const voice = await api.getVoiceAlert(tripId);
-      if (voice.audioUrl) {
-        const audio = new Audio(voice.audioUrl);
-        await audio.play();
-        return;
-      }
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(new SpeechSynthesisUtterance(voice.text || fallbackText));
+      const played = await playVoiceAlert(voice.text || fallbackText, voice.audioUrl);
+      if (!played) {
+        speakBrowserFallback(voice.text || fallbackText);
       }
     } catch {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(new SpeechSynthesisUtterance(fallbackText));
-      }
+      speakBrowserFallback(fallbackText);
     }
   };
 

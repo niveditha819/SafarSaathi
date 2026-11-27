@@ -14,18 +14,29 @@ from app.services.scheduler import (
     get_scheduler,
     trigger_late_check,
 )
-from app.services.voice import ElevenLabsVoice, LocalAudioStore
+from app.services.voice import (
+    DEFAULT_MONIKA_VOICE_ID,
+    ElevenLabsVoice,
+    LocalAudioStore,
+    resolve_voice_id,
+)
+
+
+def test_monika_voice_alias_resolution() -> None:
+    assert resolve_voice_id("") == DEFAULT_MONIKA_VOICE_ID
+    assert resolve_voice_id("minica") == DEFAULT_MONIKA_VOICE_ID
+    assert resolve_voice_id("Monica") == DEFAULT_MONIKA_VOICE_ID
 
 
 @respx.mock
 async def test_elevenlabs_voice_caches_mp3(tmp_path: Path) -> None:
-    route = respx.post("https://api.elevenlabs.io/v1/text-to-speech/voice123").mock(
-        return_value=httpx.Response(200, content=b"ID3-fake-mp3")
-    )
+    route = respx.post(
+        f"https://api.elevenlabs.io/v1/text-to-speech/{DEFAULT_MONIKA_VOICE_ID}"
+    ).mock(return_value=httpx.Response(200, content=b"ID3-fake-mp3"))
     store = LocalAudioStore(cache_dir=tmp_path)
     voice = ElevenLabsVoice(
         api_key="xi-test",
-        voice_id="voice123",
+        voice_id="minica",
         model_id="eleven_multilingual_v2",
         store=store,
     )
