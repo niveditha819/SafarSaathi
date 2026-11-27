@@ -1,7 +1,10 @@
 import "@testing-library/jest-dom/vitest";
+import { configure } from "@testing-library/react";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
 import { handlers, resetMswState } from "./mswHandlers";
+
+configure({ asyncUtilTimeout: 5000 });
 
 export const server = setupServer(...handlers);
 

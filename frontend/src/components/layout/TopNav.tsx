@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { to: "/", label: "Home" },
   { to: "/compare", label: "Compare" },
   { to: "/history", label: "History" },
+  { to: "/pricing", label: "Pricing" },
   { to: "/settings", label: "Settings" },
 ];
 

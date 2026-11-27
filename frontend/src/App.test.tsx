@@ -51,6 +51,16 @@ describe("App routes", () => {
     expect(await screen.findByText(/Budget & timing/i)).toBeInTheDocument();
   });
 
+  it("renders Pricing page with Free, Pro (₹49), and Business plans", async () => {
+    renderRoute("/pricing");
+    expect(
+      await screen.findByRole("heading", { name: /Plans built for daily commuters/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("₹0")).toBeInTheDocument();
+    expect(screen.getByText("₹49")).toBeInTheDocument();
+    expect(screen.getByText("Per employee")).toBeInTheDocument();
+  });
+
   it("renders Onboarding page", async () => {
     renderRoute("/onboarding");
     expect(await screen.findByRole("heading", { name: /Meet SafarSaathi/i })).toBeInTheDocument();

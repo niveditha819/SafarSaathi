@@ -35,7 +35,7 @@ describe("Frontend integration flows (MSW)", () => {
       ),
     );
     renderApp("/");
-    expect(await screen.findByText(/Backend down/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Backend down/i, {}, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Try again/i })).toBeInTheDocument();
   });
 

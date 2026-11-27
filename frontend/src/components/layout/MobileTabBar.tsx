@@ -1,11 +1,12 @@
 import clsx from "clsx";
-import { ArrowLeftRight, History, Home, Settings } from "lucide-react";
+import { ArrowLeftRight, CreditCard, History, Home, Settings } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
 const TABS = [
   { to: "/", label: "Home", icon: Home },
   { to: "/compare", label: "Compare", icon: ArrowLeftRight },
   { to: "/history", label: "History", icon: History },
+  { to: "/pricing", label: "Pricing", icon: CreditCard },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
 
@@ -15,7 +16,7 @@ export function MobileTabBar() {
       aria-label="Mobile navigation"
       className="fixed bottom-0 left-0 right-0 z-40 md:hidden border-t border-line bg-surface/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="grid grid-cols-4 h-16">
+      <div className="grid grid-cols-5 h-16">
         {TABS.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
