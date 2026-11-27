@@ -1,10 +1,14 @@
 {
-  "_note": "VERIFY before demo — placeholder Namma Metro distance slabs",
+  "_source": "Official BMRCL Namma Metro distance-based token fare slabs (Smart Card: 5% peak / 10% off-peak discount)",
   "slabs": [
     { "max_km": 2.0, "fare_inr": 10 },
-    { "max_km": 6.0, "fare_inr": 20 },
-    { "max_km": 10.0, "fare_inr": 30 },
-    { "max_km": 15.0, "fare_inr": 45 },
-    { "max_km": 999.0, "fare_inr": 60 }
+    { "max_km": 4.0, "fare_inr": 20 },
+    { "max_km": 6.0, "fare_inr": 30 },
+    { "max_km": 8.0, "fare_inr": 40 },
+    { "max_km": 10.0, "fare_inr": 50 },
+    { "max_km": 15.0, "fare_inr": 60 },
+    { "max_km": 20.0, "fare_inr": 70 },
+    { "max_km": 25.0, "fare_inr": 80 },
+    { "max_km": 999.0, "fare_inr": 90 }
   ]
 }

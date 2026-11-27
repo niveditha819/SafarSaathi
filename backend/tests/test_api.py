@@ -114,3 +114,6 @@ async def test_events_today_history_and_voice_endpoint() -> None:
         assert len(hist) >= 1
         links = (await client.get("/api/rides/links")).json()
         assert "uber" in links and "ola" in links and "rapido" in links
+        app_quotes = (await client.get("/api/rides/quotes")).json()
+        assert len(app_quotes) == 10
+        assert {q["app"] for q in app_quotes} == {"Uber", "Ola", "Rapido"}

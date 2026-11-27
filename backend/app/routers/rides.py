@@ -7,6 +7,8 @@ from app.agent.orchestrator import Orchestrator
 from app.deps import get_current_user_id, get_hub, get_orchestrator, get_repository
 from app.models import TravelOptionSchema
 from app.repo.base import Repo
+from app.services import clock
+from engine.options import period_for
 
 router = APIRouter(tags=["rides"])
 
@@ -33,6 +35,68 @@ async def get_ride_links(
         dest_lat=float(geo["lat"]),
         dest_lng=float(geo["lng"]),
     )
+
+
+@router.get("/rides/quotes")
+async def get_app_quotes(
+    user_id: str = Depends(get_current_user_id),
+    repo: Repo = Depends(get_repository),
+    hub: McpHub = Depends(get_hub),
+) -> list[dict[str, object]]:
+    user = repo.get_user(user_id)
+    home = user["home"]
+    trip = repo.get_latest_trip(user_id)
+    dest_query = trip.event.location if trip else "Koramangala, Bengaluru"
+    geo = await hub.call("route", "geocode", query=dest_query)
+    routes_res = await hub.call(
+        "route",
+        "get_routes",
+        origin_lat=float(home["lat"]),
+        origin_lng=float(home["lng"]),
+        dest_lat=float(geo["lat"]),
+        dest_lng=float(geo["lng"]),
+        modes=["DRIVE"],
+    )
+    drive = (routes_res.get("routes") or [{"distance_km": 21.5, "eta_min": 46}])[0]
+    raining = bool(trip and trip.weather.rain_prob >= 0.4 and trip.weather.precip_mm_h > 0)
+    period = period_for(clock.now(), raining)
+    is_peak = period.value in ("peak", "peak_rain")
+
+    res = await hub.call(
+        "ride",
+        "get_app_quotes",
+        km=float(drive["distance_km"]),
+        minutes=int(drive["eta_min"]),
+        raining=raining,
+        peak=is_peak,
+    )
+    links = await hub.call(
+        "ride",
+        "deep_links",
+        origin_lat=float(home["lat"]),
+        origin_lng=float(home["lng"]),
+        dest_lat=float(geo["lat"]),
+        dest_lng=float(geo["lng"]),
+    )
+    apps: list[dict[str, object]] = []
+    for item in res.get("apps", []):
+        app_key = str(item["app"]).lower()
+        link_url = str((links.get(app_key) or {}).get("url", ""))
+        apps.append(
+            {
+                "app": item["app"],
+                "product": item["product"],
+                "mode": item["mode"],
+                "priceInr": item["price_inr"],
+                "pickupMin": item["pickup_min"],
+                "tripMin": item["trip_min"],
+                "surge": item["surge"],
+                "surgeMultiplier": item["surge_multiplier"],
+                "priceSource": item["price_source"],
+                "url": link_url,
+            }
+        )
+    return apps
 
 
 @router.post(

@@ -3,6 +3,7 @@ import type {
   HealthResponse,
   HistoryItem,
   LateMessage,
+  RideAppQuote,
   RideLinks,
   Rules,
   TravelOption,
@@ -128,6 +129,8 @@ export const api = {
   },
 
   getRideLinks: () => request<RideLinks>("/rides/links"),
+
+  getAppQuotes: () => request<RideAppQuote[]>("/rides/quotes"),
 
   getVoiceAlert: (tripId: string) =>
     request<{ audioUrl: string | null; text: string }>(

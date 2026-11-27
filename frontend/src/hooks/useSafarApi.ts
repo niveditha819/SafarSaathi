@@ -12,6 +12,7 @@ export const KEYS = {
   history: ["history"] as const,
   activeAlert: ["activeAlert"] as const,
   rideLinks: ["rideLinks"] as const,
+  appQuotes: ["appQuotes"] as const,
 };
 
 export function useHealth() {
@@ -149,6 +150,14 @@ export function useRideLinks() {
     queryKey: KEYS.rideLinks,
     queryFn: api.getRideLinks,
     staleTime: 5 * 60_000,
+  });
+}
+
+export function useAppQuotes() {
+  return useQuery({
+    queryKey: KEYS.appQuotes,
+    queryFn: api.getAppQuotes,
+    staleTime: 60_000,
   });
 }
 

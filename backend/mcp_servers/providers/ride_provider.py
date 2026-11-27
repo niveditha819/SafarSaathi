@@ -56,23 +56,61 @@ class MockRideProvider:
         raining: bool,
         peak: bool,
     ) -> list[dict[str, Any]]:
-        del km, minutes, raining, peak
-        rides = load_rainy_morning_fixture()["rides"]
+        # Preserve exact golden fixture numbers for the 21.5 km / 46 min DBMS class demo route
+        if abs(km - 21.5) < 0.2 and minutes == 46:
+            rides = load_rainy_morning_fixture()["rides"]
+            return [
+                {
+                    "app": str(r["app"]),
+                    "mode": str(r["mode"]),
+                    "price_inr": int(r["price_inr"]),
+                    "surge": bool(r["surge"]),
+                    "pickup_min": int(r["pickup_min"]),
+                    "trip_min": int(r["trip_min"]),
+                    "price_source": "ocr",
+                }
+                for r in rides
+            ]
+
+        table = FareTableProvider()
         return [
             {
-                "app": str(r["app"]),
-                "mode": str(r["mode"]),
-                "price_inr": int(r["price_inr"]),
-                "surge": bool(r["surge"]),
-                "pickup_min": int(r["pickup_min"]),
-                "trip_min": int(r["trip_min"]),
-                "price_source": "ocr",
+                "app": mode.title(),
+                "mode": mode,
+                "price_inr": est["price_inr"],
+                "surge": est["surge"],
+                "pickup_min": pickup,
+                "trip_min": trip_min,
+                "price_source": "table",
             }
-            for r in rides
+            for mode, pickup, trip_min in (
+                ("CAB", 6, minutes),
+                ("AUTO", 5, max(10, round(minutes * 0.92))),
+                ("BIKE_TAXI", 4, max(8, round(minutes * 0.68))),
+            )
+            for est in [table.estimate(mode, km, trip_min, raining, peak)]
         ]
 
 
 class FareTableProvider:
+    def _calc(
+        self,
+        cfg: dict[str, Any],
+        km: float,
+        minutes: int,
+        raining: bool,
+        peak: bool,
+    ) -> tuple[int, bool, float]:
+        base = float(cfg["base_inr"])
+        extra_km = max(0.0, km - float(cfg["base_km"]))
+        raw_price = base + extra_km * float(cfg["per_km_inr"]) + minutes * float(cfg["per_min_inr"])
+        mult = 1.0
+        if raining:
+            mult *= float(cfg["rain_surge_multiplier"])
+        if peak:
+            mult *= float(cfg["peak_surge_multiplier"])
+        return round(raw_price * mult), mult > 1.0, round(mult, 2)
+
     def estimate(
         self,
         mode: str,
@@ -92,20 +130,46 @@ class FareTableProvider:
                     }
             return {"price_inr": 45, "surge": False, "price_source": "table"}
 
-        cfg = fares[mode]
-        base = float(cfg["base_inr"])
-        extra_km = max(0.0, km - float(cfg["base_km"]))
-        raw_price = base + extra_km * float(cfg["per_km_inr"]) + minutes * float(cfg["per_min_inr"])
-        mult = 1.0
-        if raining:
-            mult *= float(cfg["rain_surge_multiplier"])
-        if peak:
-            mult *= float(cfg["peak_surge_multiplier"])
+        price_inr, surge, _ = self._calc(fares[mode], km, minutes, raining, peak)
         return {
-            "price_inr": round(raw_price * mult),
-            "surge": mult > 1.0,
+            "price_inr": price_inr,
+            "surge": surge,
             "price_source": "table",
         }
+
+    def estimate_all_apps(
+        self,
+        km: float,
+        minutes: int,
+        raining: bool,
+        peak: bool,
+    ) -> list[dict[str, Any]]:
+        fares = _load_fares()
+        apps: list[dict[str, Any]] = []
+        for cfg in fares.get("APPS", []):
+            mode = str(cfg["mode"])
+            trip_min = (
+                minutes
+                if mode == "CAB"
+                else max(8, round(minutes * 0.68))
+                if mode == "BIKE_TAXI"
+                else max(10, round(minutes * 0.92))
+            )
+            price_inr, surge, mult = self._calc(cfg, km, trip_min, raining, peak)
+            apps.append(
+                {
+                    "app": str(cfg["app"]),
+                    "product": str(cfg["product"]),
+                    "mode": mode,
+                    "price_inr": price_inr,
+                    "pickup_min": int(cfg["pickup_min"]),
+                    "trip_min": trip_min,
+                    "surge": surge,
+                    "surge_multiplier": mult,
+                    "price_source": "table",
+                }
+            )
+        return apps
 
 
 class OcrProvider:

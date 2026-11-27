@@ -140,3 +140,27 @@ async def test_open_meteo_provider_parses_window() -> None:
     )
     assert res["rain_prob"] == pytest.approx(0.8)
     assert res["precip_mm_h"] == pytest.approx(3.5)
+
+
+async def test_mock_route_provider_bengaluru_places() -> None:
+    async with Client(route_mcp) as client:
+        wf = _tool_dict(await client.call_tool("geocode", {"query": "Whitefield"}))
+        assert wf["formatted"] == "Whitefield, Bengaluru"
+        airport = _tool_dict(await client.call_tool("geocode", {"query": "Kempegowda Airport"}))
+        assert "Airport" in str(airport["formatted"])
+
+        routes = _tool_dict(
+            await client.call_tool(
+                "get_routes",
+                {
+                    "origin_lat": 12.9033,
+                    "origin_lng": 77.4996,
+                    "dest_lat": float(airport["lat"]),  # type: ignore[arg-type]
+                    "dest_lng": float(airport["lng"]),  # type: ignore[arg-type]
+                    "modes": ["DRIVE"],
+                },
+            )
+        )
+        drive = routes["routes"][0]  # type: ignore[index]
+        assert drive["distance_km"] > 40.0
+        assert drive["eta_min"] > 90

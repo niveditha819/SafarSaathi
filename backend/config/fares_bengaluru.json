@@ -1,33 +1,157 @@
 {
-  "_note": "Placeholder values — verify current official/app fares before demo",
+  "_source": "Bengaluru RTA Auto tariff (Rs 36 base / Rs 18/km), BMTC 2025 ordinary slabs (Rs 10-45), and Uber/Ola/Rapido Bengaluru rate cards",
   "CAB": {
-    "base_inr": 80,
+    "base_inr": 75,
     "base_km": 2.0,
-    "per_km_inr": 18.0,
-    "per_min_inr": 1.5,
+    "per_km_inr": 16.0,
+    "per_min_inr": 1.2,
     "rain_surge_multiplier": 1.35,
-    "peak_surge_multiplier": 1.2
+    "peak_surge_multiplier": 1.20
   },
   "AUTO": {
-    "base_inr": 30,
+    "base_inr": 36,
     "base_km": 2.0,
-    "per_km_inr": 15.0,
-    "per_min_inr": 0.5,
+    "per_km_inr": 18.0,
+    "per_min_inr": 0.4,
     "rain_surge_multiplier": 1.15,
-    "peak_surge_multiplier": 1.1
+    "peak_surge_multiplier": 1.10
   },
   "BIKE_TAXI": {
-    "base_inr": 20,
+    "base_inr": 22,
     "base_km": 2.0,
     "per_km_inr": 8.0,
-    "per_min_inr": 0.5,
-    "rain_surge_multiplier": 1.1,
+    "per_min_inr": 0.4,
+    "rain_surge_multiplier": 1.15,
     "peak_surge_multiplier": 1.05
   },
   "BUS_SLABS": [
-    { "max_km": 4.0, "fare_inr": 15 },
+    { "max_km": 2.0, "fare_inr": 10 },
+    { "max_km": 5.0, "fare_inr": 15 },
     { "max_km": 10.0, "fare_inr": 25 },
-    { "max_km": 25.0, "fare_inr": 30 },
+    { "max_km": 18.0, "fare_inr": 30 },
+    { "max_km": 25.0, "fare_inr": 40 },
     { "max_km": 999.0, "fare_inr": 45 }
+  ],
+  "APPS": [
+    {
+      "app": "Uber",
+      "product": "Uber Go",
+      "mode": "CAB",
+      "base_inr": 75,
+      "base_km": 2.0,
+      "per_km_inr": 15.5,
+      "per_min_inr": 1.2,
+      "pickup_min": 6,
+      "rain_surge_multiplier": 1.35,
+      "peak_surge_multiplier": 1.20
+    },
+    {
+      "app": "Uber",
+      "product": "Uber Premier",
+      "mode": "CAB",
+      "base_inr": 95,
+      "base_km": 2.0,
+      "per_km_inr": 18.5,
+      "per_min_inr": 1.5,
+      "pickup_min": 7,
+      "rain_surge_multiplier": 1.35,
+      "peak_surge_multiplier": 1.20
+    },
+    {
+      "app": "Uber",
+      "product": "Uber Auto",
+      "mode": "AUTO",
+      "base_inr": 36,
+      "base_km": 2.0,
+      "per_km_inr": 18.0,
+      "per_min_inr": 0.4,
+      "pickup_min": 5,
+      "rain_surge_multiplier": 1.15,
+      "peak_surge_multiplier": 1.10
+    },
+    {
+      "app": "Ola",
+      "product": "Ola Mini",
+      "mode": "CAB",
+      "base_inr": 79,
+      "base_km": 2.0,
+      "per_km_inr": 16.0,
+      "per_min_inr": 1.25,
+      "pickup_min": 6,
+      "rain_surge_multiplier": 1.30,
+      "peak_surge_multiplier": 1.20
+    },
+    {
+      "app": "Ola",
+      "product": "Ola Prime Sedan",
+      "mode": "CAB",
+      "base_inr": 99,
+      "base_km": 2.0,
+      "per_km_inr": 19.0,
+      "per_min_inr": 1.5,
+      "pickup_min": 7,
+      "rain_surge_multiplier": 1.30,
+      "peak_surge_multiplier": 1.20
+    },
+    {
+      "app": "Ola",
+      "product": "Ola Auto",
+      "mode": "AUTO",
+      "base_inr": 36,
+      "base_km": 2.0,
+      "per_km_inr": 18.0,
+      "per_min_inr": 0.35,
+      "pickup_min": 5,
+      "rain_surge_multiplier": 1.10,
+      "peak_surge_multiplier": 1.05
+    },
+    {
+      "app": "Ola",
+      "product": "Ola Bike",
+      "mode": "BIKE_TAXI",
+      "base_inr": 25,
+      "base_km": 2.0,
+      "per_km_inr": 8.5,
+      "per_min_inr": 0.4,
+      "pickup_min": 4,
+      "rain_surge_multiplier": 1.10,
+      "peak_surge_multiplier": 1.05
+    },
+    {
+      "app": "Rapido",
+      "product": "Rapido Cab",
+      "mode": "CAB",
+      "base_inr": 70,
+      "base_km": 2.0,
+      "per_km_inr": 14.5,
+      "per_min_inr": 1.0,
+      "pickup_min": 6,
+      "rain_surge_multiplier": 1.25,
+      "peak_surge_multiplier": 1.15
+    },
+    {
+      "app": "Rapido",
+      "product": "Rapido Auto",
+      "mode": "AUTO",
+      "base_inr": 36,
+      "base_km": 2.0,
+      "per_km_inr": 17.5,
+      "per_min_inr": 0.3,
+      "pickup_min": 4,
+      "rain_surge_multiplier": 1.10,
+      "peak_surge_multiplier": 1.05
+    },
+    {
+      "app": "Rapido",
+      "product": "Rapido Bike",
+      "mode": "BIKE_TAXI",
+      "base_inr": 22,
+      "base_km": 2.0,
+      "per_km_inr": 7.5,
+      "per_min_inr": 0.35,
+      "pickup_min": 4,
+      "rain_surge_multiplier": 1.10,
+      "peak_surge_multiplier": 1.05
+    }
   ]
 }

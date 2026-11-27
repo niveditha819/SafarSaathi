@@ -1,6 +1,9 @@
 import asyncio
+import json
 import logging
 import math
+from functools import lru_cache
+from pathlib import Path
 from typing import Any, Protocol
 
 import httpx
@@ -11,6 +14,22 @@ from mcp_servers.providers.fixture_loader import load_rainy_morning_fixture
 
 logger = logging.getLogger(__name__)
 _logged_mock = False
+
+PLACES_PATH = Path(__file__).resolve().parents[2] / "config" / "bengaluru_places.json"
+
+
+@lru_cache(maxsize=1)
+def _load_places() -> list[dict[str, Any]]:
+    return list(json.loads(PLACES_PATH.read_text(encoding="utf-8")))
+
+
+def _haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
+    r = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lng2 - lng1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 
 class RouteProvider(Protocol):
@@ -34,6 +53,14 @@ class MockRouteProvider:
             if q_lower in loc.lower() or loc.lower() in q_lower:
                 dest = evt["dest"]
                 return {"lat": float(dest["lat"]), "lng": float(dest["lng"]), "formatted": loc}
+        for place in _load_places():
+            aliases = [str(a).lower() for a in place.get("aliases", [])]
+            if any(alias in q_lower or q_lower in alias for alias in aliases):
+                return {
+                    "lat": float(place["lat"]),
+                    "lng": float(place["lng"]),
+                    "formatted": str(place["formatted"]),
+                }
         home = fixture["user"]["home"]
         if q_lower in str(home["label"]).lower():
             return {
@@ -50,48 +77,73 @@ class MockRouteProvider:
         modes: list[str],
         depart_at: str | None = None,
     ) -> list[dict[str, Any]]:
-        del origin, dest, depart_at
-        routes = load_rainy_morning_fixture()["routes"]
+        del depart_at
+        fixture = load_rainy_morning_fixture()
+        routes = fixture["routes"]
+        home = fixture["user"]["home"]
+        dbms_dest = fixture["events"][0]["dest"]
+
+        is_golden_demo = (
+            abs(origin[0] - float(home["lat"])) < 0.002
+            and abs(origin[1] - float(home["lng"])) < 0.002
+            and abs(dest[0] - float(dbms_dest["lat"])) < 0.002
+            and abs(dest[1] - float(dbms_dest["lng"])) < 0.002
+        )
+
+        if is_golden_demo:
+            drive_eta = int(routes["DRIVE"]["eta_min"])
+            drive_km = float(routes["DRIVE"]["distance_km"])
+            two_eta = int(routes["TWO_WHEELER"]["eta_min"])
+            two_km = float(routes["TWO_WHEELER"]["distance_km"])
+            bus_eta = int(routes["TRANSIT_BUS"]["eta_min"])
+            bus_walk = int(routes["TRANSIT_BUS"]["walk_min"])
+            walk_eta = int(routes["WALK_TO_STATION"]["eta_min"])
+        else:
+            straight_km = _haversine_km(origin[0], origin[1], dest[0], dest[1])
+            drive_km = round(max(2.5, straight_km * 1.38), 1)
+            two_km = round(max(2.3, straight_km * 1.30), 1)
+            drive_eta = max(12, round((drive_km / 22.0) * 60.0))
+            two_eta = max(10, round((two_km / 29.0) * 60.0))
+            bus_eta = max(15, round((drive_km / 17.0) * 60.0))
+            bus_walk = 10
+            walk_eta = 7
+
         results: list[dict[str, Any]] = []
         for mode in modes:
             if mode == "DRIVE":
-                r = routes["DRIVE"]
                 results.append(
                     {
                         "mode": "DRIVE",
-                        "eta_min": int(r["eta_min"]),
-                        "distance_km": float(r["distance_km"]),
+                        "eta_min": drive_eta,
+                        "distance_km": drive_km,
                         "walk_min": 0,
                     }
                 )
             elif mode == "TWO_WHEELER":
-                r = routes["TWO_WHEELER"]
                 results.append(
                     {
                         "mode": "TWO_WHEELER",
-                        "eta_min": int(r["eta_min"]),
-                        "distance_km": float(r["distance_km"]),
+                        "eta_min": two_eta,
+                        "distance_km": two_km,
                         "walk_min": 0,
                     }
                 )
             elif mode == "TRANSIT":
-                r = routes["TRANSIT_BUS"]
                 results.append(
                     {
                         "mode": "TRANSIT",
-                        "eta_min": int(r["eta_min"]),
-                        "distance_km": float(routes["DRIVE"]["distance_km"]),
-                        "walk_min": int(r["walk_min"]),
+                        "eta_min": bus_eta,
+                        "distance_km": drive_km,
+                        "walk_min": bus_walk,
                     }
                 )
             elif mode == "WALK":
-                r = routes["WALK_TO_STATION"]
                 results.append(
                     {
                         "mode": "WALK",
-                        "eta_min": int(r["eta_min"]),
+                        "eta_min": walk_eta,
                         "distance_km": 0.6,
-                        "walk_min": int(r["eta_min"]),
+                        "walk_min": walk_eta,
                     }
                 )
         return results

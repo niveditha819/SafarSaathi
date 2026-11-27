@@ -119,3 +119,16 @@ export interface RideLinks {
   ola: RideDeepLink;
   rapido: RideDeepLink;
 }
+
+export interface RideAppQuote {
+  app: string;
+  product: string;
+  mode: Mode;
+  priceInr: number;
+  pickupMin: number;
+  tripMin: number;
+  surge: boolean;
+  surgeMultiplier: number;
+  priceSource: PriceSource;
+  url: string;
+}

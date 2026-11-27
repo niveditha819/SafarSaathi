@@ -27,13 +27,16 @@ describe("App routes", () => {
     expect(await screen.findByRole("heading", { name: /DBMS class/i })).toBeInTheDocument();
   });
 
-  it("renders Compare page with all 5 modes", async () => {
+  it("renders Compare page with all 5 modes and app pricing", async () => {
     renderRoute("/compare");
     expect(
       await screen.findByRole("heading", { name: /Compare every way to go/i }),
     ).toBeInTheDocument();
     expect(await screen.findByText("Hidden: raining")).toBeInTheDocument();
     expect(screen.getByText("Walk over 15 min")).toBeInTheDocument();
+    expect(await screen.findByText("Uber Go")).toBeInTheDocument();
+    expect(screen.getByText("Ola Auto")).toBeInTheDocument();
+    expect(screen.getByText("Rapido Bike")).toBeInTheDocument();
   });
 
   it("renders History page", async () => {
