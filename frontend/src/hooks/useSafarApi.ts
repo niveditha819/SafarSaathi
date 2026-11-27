@@ -66,6 +66,8 @@ export function useSaveRules() {
     onSuccess: async () => {
       const refreshed = await api.getNextTrip(true);
       qc.setQueryData(KEYS.nextTrip, refreshed);
+      qc.invalidateQueries({ queryKey: KEYS.appQuotes });
+      qc.invalidateQueries({ queryKey: KEYS.rideLinks });
       qc.invalidateQueries({ queryKey: KEYS.history });
     },
   });
@@ -128,7 +130,10 @@ export function useAskTrip() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (text: string) => api.askTrip(text),
-    onSuccess: () => {
+    onSuccess: (trip) => {
+      qc.setQueryData(KEYS.nextTrip, trip);
+      qc.invalidateQueries({ queryKey: KEYS.appQuotes });
+      qc.invalidateQueries({ queryKey: KEYS.rideLinks });
       qc.invalidateQueries({ queryKey: KEYS.history });
     },
   });

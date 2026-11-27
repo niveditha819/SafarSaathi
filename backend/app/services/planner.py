@@ -1,6 +1,6 @@
 import asyncio
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 from uuid import uuid4
 from zoneinfo import ZoneInfo
@@ -19,6 +19,7 @@ from app.services import clock
 from engine import EventInfo, Mode, PriceSource, RawOption, Rules, Weather, decide
 from engine.options import period_for
 from mcp_servers.providers.ride_provider import FareTableProvider
+from mcp_servers.providers.route_provider import is_golden_demo_route
 
 logger = logging.getLogger(__name__)
 IST = ZoneInfo("Asia/Kolkata")
@@ -91,6 +92,8 @@ async def plan_trip(
 ) -> tuple[TripSchema, Weather, list[TravelOptionSchema]]:
     """Gather MCP data in parallel, run the deterministic engine, and persist Trip."""
     now_dt = clock.now()
+    travel_ref_dt = max(now_dt, event.start - timedelta(minutes=60))
+    golden = is_golden_demo_route(origin, dest)
     rules_schema = repo.get_rules(user_id)
     missing: list[str] = []
 
@@ -105,7 +108,7 @@ async def plan_trip(
         dest_lat=dest[0],
         dest_lng=dest[1],
         modes=["DRIVE", "TWO_WHEELER", "TRANSIT", "WALK"],
-        depart_at=now_dt.isoformat(),
+        depart_at=travel_ref_dt.isoformat(),
     )
     weather_task = _safe_call(
         hub,
@@ -115,37 +118,50 @@ async def plan_trip(
         "Weather forecast unavailable",
         lat=dest[0],
         lng=dest[1],
-        start_iso=now_dt.isoformat(),
+        start_iso=travel_ref_dt.isoformat(),
         end_iso=event.start.isoformat(),
     )
-    orig_stn_task = _safe_call(
-        hub,
-        "transit",
-        "nearest_station",
-        missing,
-        "Origin metro station unavailable",
-        lat=origin[0],
-        lng=origin[1],
-    )
-    dest_stn_task = _safe_call(
-        hub,
-        "transit",
-        "nearest_station",
-        missing,
-        "Destination metro station unavailable",
-        lat=dest[0],
-        lng=dest[1],
-    )
 
-    routes_res, weather_res, orig_stn, dest_stn = await asyncio.gather(
-        routes_task, weather_task, orig_stn_task, dest_stn_task
-    )
+    if golden:
+        routes_res, weather_res = await asyncio.gather(routes_task, weather_task)
+        orig_stn: dict[str, Any] | None = {
+            "station_id": "STN_HOME",
+            "name": "Home station",
+            "walk_min": 7,
+        }
+        dest_stn: dict[str, Any] | None = {
+            "station_id": "STN_DEST",
+            "name": "Destination station",
+            "walk_min": 5,
+        }
+    else:
+        orig_stn_task = _safe_call(
+            hub,
+            "transit",
+            "nearest_station",
+            missing,
+            "Origin metro station unavailable",
+            lat=origin[0],
+            lng=origin[1],
+        )
+        dest_stn_task = _safe_call(
+            hub,
+            "transit",
+            "nearest_station",
+            missing,
+            "Destination metro station unavailable",
+            lat=dest[0],
+            lng=dest[1],
+        )
+        routes_res, weather_res, orig_stn, dest_stn = await asyncio.gather(
+            routes_task, weather_task, orig_stn_task, dest_stn_task
+        )
 
     rain_prob = float(weather_res.get("rain_prob", 0.0)) if weather_res else 0.0
     precip_mm_h = float(weather_res.get("precip_mm_h", 0.0)) if weather_res else 0.0
     weather = Weather(rain_prob=rain_prob, precip_mm_h=precip_mm_h)
     raining = weather.is_raining()
-    period = period_for(now_dt, raining)
+    period = period_for(travel_ref_dt, raining)
     is_peak = period.value in ("peak", "peak_rain")
 
     routes_list = (routes_res or {}).get("routes", [])
@@ -157,7 +173,7 @@ async def plan_trip(
     # Fetch metro departures + fare and ride quotes in parallel
     dep_task = None
     fare_task = None
-    if orig_stn and dest_stn:
+    if orig_stn and dest_stn and str(orig_stn["station_id"]) != str(dest_stn["station_id"]):
         dep_task = _safe_call(
             hub,
             "transit",
@@ -167,7 +183,7 @@ async def plan_trip(
             from_station=str(orig_stn["station_id"]),
             to_station=str(dest_stn["station_id"]),
             after_iso=now_dt.isoformat(),
-            n=12,
+            n=180,
         )
         fare_task = _safe_call(
             hub,

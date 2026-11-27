@@ -1,0 +1,77 @@
+{
+  "_source": "Namma Metro (BMRCL) Purple, Green, and Yellow Line station coordinates and route distances in Bengaluru",
+  "interchanges": [
+    {
+      "stations": ["BMRCL_MAJESTIC_P", "BMRCL_MAJESTIC_G"],
+      "transfer_min": 4
+    },
+    {
+      "stations": ["BMRCL_RV_ROAD_G", "BMRCL_RV_ROAD_Y"],
+      "transfer_min": 4
+    }
+  ],
+  "lines": {
+    "Purple": [
+      { "id": "BMRCL_CHALLAGHATTA", "name": "Challaghatta", "lat": 12.8897, "lng": 77.4547, "km": 0.0 },
+      { "id": "BMRCL_KENGERI", "name": "Kengeri", "lat": 12.9079, "lng": 77.4763, "km": 2.8 },
+      { "id": "BMRCL_KENGERI_BT", "name": "Kengeri Bus Terminal", "lat": 12.9147, "lng": 77.4865, "km": 4.1 },
+      { "id": "BMRCL_PATTANAGERE", "name": "Pattanagere", "lat": 12.9242, "lng": 77.4983, "km": 5.7 },
+      { "id": "BMRCL_JNANA_BHARATHI", "name": "Jnana Bharathi", "lat": 12.9355, "lng": 77.5123, "km": 7.5 },
+      { "id": "BMRCL_RR_NAGAR", "name": "Rajarajeshwari Nagar", "lat": 12.9367, "lng": 77.5196, "km": 8.4 },
+      { "id": "BMRCL_MYSURU_ROAD", "name": "Mysuru Road", "lat": 12.9467, "lng": 77.5300, "km": 10.1 },
+      { "id": "BMRCL_VIJAYANAGAR", "name": "Vijayanagar", "lat": 12.9709, "lng": 77.5374, "km": 13.0 },
+      { "id": "BMRCL_MAGADI_ROAD", "name": "Magadi Road", "lat": 12.9756, "lng": 77.5553, "km": 15.1 },
+      { "id": "BMRCL_MAJESTIC_P", "name": "Nadaprabhu Kempegowda (Majestic)", "lat": 12.9757, "lng": 77.5728, "km": 17.1 },
+      { "id": "BMRCL_CUBBON_PARK", "name": "Cubbon Park", "lat": 12.9809, "lng": 77.5975, "km": 19.9 },
+      { "id": "BMRCL_MG_ROAD", "name": "MG Road", "lat": 12.9756, "lng": 77.6066, "km": 21.1 },
+      { "id": "BMRCL_TRINITY", "name": "Trinity", "lat": 12.9730, "lng": 77.6170, "km": 22.3 },
+      { "id": "BMRCL_HALASURU", "name": "Halasuru", "lat": 12.9765, "lng": 77.6267, "km": 23.5 },
+      { "id": "BMRCL_INDIRANAGAR", "name": "Indiranagar", "lat": 12.9784, "lng": 77.6408, "km": 25.1 },
+      { "id": "BMRCL_SV_ROAD", "name": "Swami Vivekananda Road", "lat": 12.9859, "lng": 77.6449, "km": 26.1 },
+      { "id": "BMRCL_BAIYAPPANAHALLI", "name": "Baiyappanahalli", "lat": 12.9907, "lng": 77.6524, "km": 27.1 },
+      { "id": "BMRCL_BENNIGANAHALLI", "name": "Benniganahalli", "lat": 12.9964, "lng": 77.6684, "km": 29.0 },
+      { "id": "BMRCL_KR_PURAM", "name": "Krishnarajapura (KR Puram)", "lat": 12.9999, "lng": 77.6776, "km": 30.1 },
+      { "id": "BMRCL_GARUDACHARPALYA", "name": "Garudacharpalya", "lat": 12.9935, "lng": 77.7037, "km": 33.2 },
+      { "id": "BMRCL_HOODI", "name": "Hoodi", "lat": 12.9889, "lng": 77.7114, "km": 34.2 },
+      { "id": "BMRCL_SEETHARAMPALYA", "name": "Seetharampalya", "lat": 12.9809, "lng": 77.7087, "km": 35.4 },
+      { "id": "BMRCL_KUNDALAHALLI", "name": "Kundalahalli", "lat": 12.9776, "lng": 77.7156, "km": 36.3 },
+      { "id": "BMRCL_NALLURHALLI", "name": "Nallurhalli", "lat": 12.9766, "lng": 77.7248, "km": 37.4 },
+      { "id": "BMRCL_SS_HOSPITAL", "name": "Sri Sathya Sai Hospital", "lat": 12.9813, "lng": 77.7276, "km": 38.2 },
+      { "id": "BMRCL_PATTANDUR_AGRAHARA", "name": "Pattandur Agrahara (ITPL)", "lat": 12.9875, "lng": 77.7378, "km": 39.5 },
+      { "id": "BMRCL_KADUGODI_TREE", "name": "Kadugodi Tree Park", "lat": 12.9857, "lng": 77.7469, "km": 40.6 },
+      { "id": "BMRCL_HOPEFARM", "name": "Hopefarm Channasandra", "lat": 12.9873, "lng": 77.7537, "km": 41.5 },
+      { "id": "BMRCL_WHITEFIELD", "name": "Whitefield (Kadugodi)", "lat": 12.9956, "lng": 77.7576, "km": 42.5 }
+    ],
+    "Green": [
+      { "id": "BMRCL_MADAVARA", "name": "Madavara", "lat": 13.0585, "lng": 77.4930, "km": 0.0 },
+      { "id": "BMRCL_NAGASANDRA", "name": "Nagasandra", "lat": 13.0480, "lng": 77.5000, "km": 1.4 },
+      { "id": "BMRCL_PEENYA", "name": "Peenya", "lat": 13.0329, "lng": 77.5197, "km": 4.2 },
+      { "id": "BMRCL_YESHWANTHPUR", "name": "Yeshwanthpur", "lat": 13.0233, "lng": 77.5499, "km": 7.8 },
+      { "id": "BMRCL_MAHALAKSHMI", "name": "Mahalakshmi", "lat": 13.0082, "lng": 77.5488, "km": 9.6 },
+      { "id": "BMRCL_RAJAJINAGAR", "name": "Rajajinagar", "lat": 13.0004, "lng": 77.5496, "km": 10.5 },
+      { "id": "BMRCL_MANTRI_SQUARE", "name": "Mantri Square Sampige Road", "lat": 12.9905, "lng": 77.5707, "km": 13.2 },
+      { "id": "BMRCL_MAJESTIC_G", "name": "Nadaprabhu Kempegowda (Majestic)", "lat": 12.9757, "lng": 77.5728, "km": 15.0 },
+      { "id": "BMRCL_CHICKPETE", "name": "Chickpete", "lat": 12.9702, "lng": 77.5746, "km": 15.7 },
+      { "id": "BMRCL_KR_MARKET", "name": "KR Market", "lat": 12.9612, "lng": 77.5746, "km": 16.7 },
+      { "id": "BMRCL_NATIONAL_COLLEGE", "name": "National College", "lat": 12.9505, "lng": 77.5737, "km": 18.0 },
+      { "id": "BMRCL_LALBAGH", "name": "Lalbagh", "lat": 12.9463, "lng": 77.5800, "km": 18.9 },
+      { "id": "BMRCL_SOUTH_END", "name": "South End Circle", "lat": 12.9383, "lng": 77.5801, "km": 19.8 },
+      { "id": "BMRCL_JAYANAGAR", "name": "Jayanagar", "lat": 12.9295, "lng": 77.5801, "km": 20.8 },
+      { "id": "BMRCL_RV_ROAD_G", "name": "Rashtreeya Vidyalaya Road", "lat": 12.9214, "lng": 77.5801, "km": 21.7 },
+      { "id": "BMRCL_BANASHANKARI", "name": "Banashankari", "lat": 12.9154, "lng": 77.5736, "km": 22.7 },
+      { "id": "BMRCL_JP_NAGAR", "name": "JP Nagar", "lat": 12.9073, "lng": 77.5731, "km": 23.7 },
+      { "id": "BMRCL_YELACHENAHALLI", "name": "Yelachenahalli", "lat": 12.8960, "lng": 77.5702, "km": 25.0 },
+      { "id": "BMRCL_SILK_INSTITUTE", "name": "Silk Institute", "lat": 12.8618, "lng": 77.5299, "km": 30.8 }
+    ],
+    "Yellow": [
+      { "id": "BMRCL_RV_ROAD_Y", "name": "Rashtreeya Vidyalaya Road", "lat": 12.9214, "lng": 77.5801, "km": 0.0 },
+      { "id": "BMRCL_JAYADEVA", "name": "Jayadeva Hospital", "lat": 12.9165, "lng": 77.6001, "km": 2.3 },
+      { "id": "BMRCL_BTM", "name": "BTM Layout", "lat": 12.9166, "lng": 77.6101, "km": 3.4 },
+      { "id": "BMRCL_SILK_BOARD", "name": "Central Silk Board", "lat": 12.9175, "lng": 77.6228, "km": 4.8 },
+      { "id": "BMRCL_HSR", "name": "HSR Layout", "lat": 12.9114, "lng": 77.6382, "km": 6.7 },
+      { "id": "BMRCL_KUDLU_GATE", "name": "Kudlu Gate", "lat": 12.8910, "lng": 77.6410, "km": 9.2 },
+      { "id": "BMRCL_ELCITY", "name": "Electronic City", "lat": 12.8465, "lng": 77.6634, "km": 14.8 },
+      { "id": "BMRCL_BOMMASANDRA", "name": "Bommasandra", "lat": 12.8152, "lng": 77.6901, "km": 19.1 }
+    ]
+  }
+}

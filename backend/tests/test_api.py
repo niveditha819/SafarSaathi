@@ -117,3 +117,30 @@ async def test_events_today_history_and_voice_endpoint() -> None:
         app_quotes = (await client.get("/api/rides/quotes")).json()
         assert len(app_quotes) == 10
         assert {q["app"] for q in app_quotes} == {"Uber", "Ola", "Rapido"}
+
+
+async def test_ask_different_destinations_produce_distinct_accurate_etas_and_fares() -> None:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        wf = (
+            await client.post("/api/trips/ask", json={"text": "how do i get to whitefield by 2 pm"})
+        ).json()
+        vj = (
+            await client.post(
+                "/api/trips/ask", json={"text": "how do i get to vijayanagar by 10:30 am"}
+            )
+        ).json()
+        kia = (
+            await client.post("/api/trips/ask", json={"text": "how do i get to airport by 4 pm"})
+        ).json()
+
+        assert wf["best"]["mode"] == "METRO"
+        assert vj["best"]["mode"] == "METRO"
+        assert wf["best"]["etaMin"] > vj["best"]["etaMin"] > 20
+        assert wf["best"]["costInr"] > vj["best"]["costInr"]
+        # Afternoon 2 PM trip should leave in afternoon (~12:xx), not 10:25 AM
+        assert "T12:" in wf["leaveAt"]
+
+        # Airport is far from Namma Metro so METRO is excluded due to walk limit
+        kia_by_mode = {o["mode"]: o for o in kia["options"]}
+        assert kia_by_mode["METRO"]["excludedReason"] is not None
+        assert kia["best"]["mode"] != "METRO"

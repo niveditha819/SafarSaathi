@@ -31,7 +31,10 @@ export function TripCard({
     speakBrowserFallback(trip.explanation);
   };
 
-  const surgingAlt = trip.options.find((o) => o.surge && o.costInr > trip.best.costInr);
+  const surgingAlt =
+    trip.options.find((o) => !o.excludedReason && o.surge && o.costInr > trip.best.costInr) ??
+    trip.options.find((o) => o.mode === "CAB" && o.surge && o.costInr > trip.best.costInr) ??
+    trip.options.find((o) => o.surge && o.costInr > trip.best.costInr);
   const savedAmount = surgingAlt ? surgingAlt.costInr - trip.best.costInr : 0;
 
   return (

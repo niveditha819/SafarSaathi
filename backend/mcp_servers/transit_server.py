@@ -4,8 +4,8 @@ from zoneinfo import ZoneInfo
 from fastmcp import FastMCP
 
 from app.settings import get_settings
-from mcp_servers.providers.fixture_loader import load_rainy_morning_fixture
 from mcp_servers.providers.gtfs import get_gtfs_index
+from mcp_servers.providers.metro_network import get_metro_network
 
 IST = ZoneInfo("Asia/Kolkata")
 mcp = FastMCP("transit")
@@ -15,33 +15,18 @@ mcp = FastMCP("transit")
 async def nearest_station(lat: float, lng: float) -> dict[str, object]:
     """Find the nearest Namma Metro station to the given coordinates."""
     settings = get_settings()
-    if settings.demo_mode:
-        transit = load_rainy_morning_fixture()["transit"]
-        orig = transit["origin_station"]
-        dest = transit["dest_station"]
-        # Pick whichever fixture station is closer to the queried coordinate
-        d_orig = (lat - float(orig["lat"])) ** 2 + (lng - float(orig["lng"])) ** 2
-        d_dest = (lat - float(dest["lat"])) ** 2 + (lng - float(dest["lng"])) ** 2
-        if d_orig <= d_dest:
+    if not settings.demo_mode:
+        idx = get_gtfs_index(settings.gtfs_dir)
+        if len(idx.stops) > 2:
+            nearest = idx.nearest_station(lat, lng)
+            walk_min = max(3, round((float(nearest["distance_m"]) * 1.25) / 80.0))
             return {
-                "station_id": str(orig["id"]),
-                "name": str(orig["name"]),
-                "walk_min": int(transit["access_walk_min"]),
+                "station_id": str(nearest["station_id"]),
+                "name": str(nearest["name"]),
+                "walk_min": walk_min,
             }
-        return {
-            "station_id": str(dest["id"]),
-            "name": str(dest["name"]),
-            "walk_min": int(transit["egress_walk_min"]),
-        }
 
-    idx = get_gtfs_index(settings.gtfs_dir)
-    nearest = idx.nearest_station(lat, lng)
-    walk_min = max(3, min(15, round(float(nearest["distance_m"]) / 80.0)))
-    return {
-        "station_id": str(nearest["station_id"]),
-        "name": str(nearest["name"]),
-        "walk_min": walk_min,
-    }
+    return get_metro_network().nearest_station(lat, lng)
 
 
 @mcp.tool()
@@ -51,11 +36,17 @@ async def next_departures(
     after_iso: str,
     n: int = 6,
 ) -> dict[str, object]:
-    """Return the next N metro departures from GTFS between two station IDs."""
+    """Return the next N metro departures between two station IDs."""
     dt = datetime.fromisoformat(after_iso).astimezone(IST)
     after_sec = dt.hour * 3600 + dt.minute * 60 + dt.second
-    idx = get_gtfs_index(get_settings().gtfs_dir)
-    deps = idx.departures(from_station, to_station, dt.date(), after_sec, n=n)
+    metro = get_metro_network()
+
+    if metro.has_station(from_station) and metro.has_station(to_station):
+        deps = metro.departures(from_station, to_station, after_sec, n=n)
+    else:
+        idx = get_gtfs_index(get_settings().gtfs_dir)
+        deps = idx.departures(from_station, to_station, dt.date(), after_sec, n=n)
+
     formatted = []
     for row in deps:
         hh, mm, ss = (int(p) for p in str(row["depart"]).split(":"))
@@ -80,12 +71,13 @@ async def next_departures(
 
 @mcp.tool()
 async def metro_fare(from_station: str, to_station: str) -> dict[str, object]:
-    """Return the INR metro fare between two station IDs."""
-    settings = get_settings()
-    if settings.demo_mode:
-        fare = int(load_rainy_morning_fixture()["transit"]["fare_inr"])
-        return {"fare_inr": fare}
-    idx = get_gtfs_index(settings.gtfs_dir)
+    """Return the INR metro fare between two station IDs using BMRCL slabs."""
+    metro = get_metro_network()
+    if metro.has_station(from_station) and metro.has_station(to_station):
+        return {"fare_inr": int(metro.route(from_station, to_station)["fare_inr"])}
+    if from_station == "STN_HOME" and to_station == "STN_DEST":
+        return {"fare_inr": 45}
+    idx = get_gtfs_index(get_settings().gtfs_dir)
     return {"fare_inr": idx.estimate_fare(from_station, to_station)}
 
 

@@ -30,12 +30,30 @@ class MockWeatherProvider:
         start_iso: str,
         end_iso: str,
     ) -> dict[str, Any]:
-        del lat, lng, start_iso, end_iso
+        del lat, lng
         weather = load_rainy_morning_fixture()["weather"]
+        hourly = list(weather["hourly"])
+        rain_prob = float(weather["rain_prob"])
+        precip_mm_h = float(weather["precip_mm_h"])
+        try:
+            ref_dt = datetime.fromisoformat(start_iso)
+            end_dt = datetime.fromisoformat(end_iso)
+            if end_dt.hour >= 12 or ref_dt.hour >= 11:
+                target_hour = max(ref_dt.hour, end_dt.hour - 1)
+                best_slot = None
+                for slot in hourly:
+                    slot_hour = int(str(slot["time"]).split(":")[0])
+                    if slot_hour <= target_hour:
+                        best_slot = slot
+                if best_slot:
+                    rain_prob = float(best_slot["rain_prob"])
+                    precip_mm_h = float(best_slot["precip_mm_h"])
+        except ValueError:
+            pass
         return {
-            "rain_prob": float(weather["rain_prob"]),
-            "precip_mm_h": float(weather["precip_mm_h"]),
-            "hourly": list(weather["hourly"]),
+            "rain_prob": rain_prob,
+            "precip_mm_h": precip_mm_h,
+            "hourly": hourly,
         }
 
 

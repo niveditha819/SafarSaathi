@@ -48,6 +48,7 @@ async def get_app_quotes(
     trip = repo.get_latest_trip(user_id)
     dest_query = trip.event.location if trip else "Koramangala, Bengaluru"
     geo = await hub.call("route", "geocode", query=dest_query)
+    depart_iso = trip.leave_at.isoformat() if trip else clock.now().isoformat()
     routes_res = await hub.call(
         "route",
         "get_routes",
@@ -56,10 +57,12 @@ async def get_app_quotes(
         dest_lat=float(geo["lat"]),
         dest_lng=float(geo["lng"]),
         modes=["DRIVE"],
+        depart_at=depart_iso,
     )
     drive = (routes_res.get("routes") or [{"distance_km": 21.5, "eta_min": 46}])[0]
     raining = bool(trip and trip.weather.rain_prob >= 0.4 and trip.weather.precip_mm_h > 0)
-    period = period_for(clock.now(), raining)
+    ref_time = trip.leave_at if trip else clock.now()
+    period = period_for(ref_time, raining)
     is_peak = period.value in ("peak", "peak_rain")
 
     res = await hub.call(

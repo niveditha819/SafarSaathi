@@ -2,9 +2,12 @@ import asyncio
 import json
 import logging
 import math
+import os
+from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Protocol
+from zoneinfo import ZoneInfo
 
 import httpx
 
@@ -14,8 +17,27 @@ from mcp_servers.providers.fixture_loader import load_rainy_morning_fixture
 
 logger = logging.getLogger(__name__)
 _logged_mock = False
+IST = ZoneInfo("Asia/Kolkata")
 
 PLACES_PATH = Path(__file__).resolve().parents[2] / "config" / "bengaluru_places.json"
+
+
+def is_golden_demo_route(origin: tuple[float, float], dest: tuple[float, float]) -> bool:
+    """Return True for the documented Kengeri -> Koramangala golden demo route."""
+    fixture = load_rainy_morning_fixture()
+    home = fixture["user"]["home"]
+    dbms_dest = fixture["events"][0]["dest"]
+    origin_matches = (
+        abs(origin[0] - float(home["lat"])) < 0.002
+        and abs(origin[1] - float(home["lng"])) < 0.002
+    ) or (
+        abs(origin[0] - 12.9033) < 0.002 and abs(origin[1] - 77.4996) < 0.002
+    )
+    dest_matches = (
+        abs(dest[0] - float(dbms_dest["lat"])) < 0.002
+        and abs(dest[1] - float(dbms_dest["lng"])) < 0.002
+    )
+    return origin_matches and dest_matches
 
 
 @lru_cache(maxsize=1)
@@ -48,26 +70,60 @@ class MockRouteProvider:
     async def geocode(self, query: str) -> dict[str, Any]:
         fixture = load_rainy_morning_fixture()
         q_lower = query.strip().lower()
-        for evt in fixture.get("events", []):
-            loc = str(evt.get("location", ""))
-            if q_lower in loc.lower() or loc.lower() in q_lower:
-                dest = evt["dest"]
-                return {"lat": float(dest["lat"]), "lng": float(dest["lng"]), "formatted": loc}
+
+        best_match: dict[str, Any] | None = None
+        best_len = 0
         for place in _load_places():
             aliases = [str(a).lower() for a in place.get("aliases", [])]
-            if any(alias in q_lower or q_lower in alias for alias in aliases):
-                return {
-                    "lat": float(place["lat"]),
-                    "lng": float(place["lng"]),
-                    "formatted": str(place["formatted"]),
-                }
+            for alias in aliases:
+                if (alias in q_lower or q_lower in alias) and len(alias) > best_len:
+                    best_len = len(alias)
+                    best_match = {
+                        "lat": float(place["lat"]),
+                        "lng": float(place["lng"]),
+                        "formatted": str(place["formatted"]),
+                    }
+        if best_match:
+            return best_match
+
+        for evt in fixture.get("events", []):
+            loc = str(evt.get("location", ""))
+            if q_lower and (q_lower in loc.lower() or loc.lower() in q_lower):
+                dest = evt["dest"]
+                return {"lat": float(dest["lat"]), "lng": float(dest["lng"]), "formatted": loc}
+
         home = fixture["user"]["home"]
-        if q_lower in str(home["label"]).lower():
+        if q_lower and q_lower in str(home["label"]).lower():
             return {
                 "lat": float(home["lat"]),
                 "lng": float(home["lng"]),
                 "formatted": str(home["label"]),
             }
+
+        if not os.environ.get("PYTEST_CURRENT_TEST") and q_lower:
+            try:
+                async with httpx.AsyncClient(timeout=2.5) as client:
+                    resp = await client.get(
+                        "https://nominatim.openstreetmap.org/search",
+                        params={
+                            "q": f"{query.strip()}, Bengaluru, Karnataka, India",
+                            "format": "json",
+                            "limit": 1,
+                        },
+                        headers={"User-Agent": "SafarSaathi/1.0"},
+                    )
+                if resp.status_code == 200:
+                    items = resp.json()
+                    if isinstance(items, list) and items:
+                        first = items[0]
+                        return {
+                            "lat": float(first["lat"]),
+                            "lng": float(first["lon"]),
+                            "formatted": f"{query.strip().title()}, Bengaluru",
+                        }
+            except Exception as exc:
+                logger.debug("Nominatim geocode fallback failed for %s: %s", query, exc)
+
         return {"lat": 12.9716, "lng": 77.5946, "formatted": query}
 
     async def get_routes(
@@ -77,20 +133,18 @@ class MockRouteProvider:
         modes: list[str],
         depart_at: str | None = None,
     ) -> list[dict[str, Any]]:
-        del depart_at
         fixture = load_rainy_morning_fixture()
         routes = fixture["routes"]
-        home = fixture["user"]["home"]
-        dbms_dest = fixture["events"][0]["dest"]
 
-        is_golden_demo = (
-            abs(origin[0] - float(home["lat"])) < 0.002
-            and abs(origin[1] - float(home["lng"])) < 0.002
-            and abs(dest[0] - float(dbms_dest["lat"])) < 0.002
-            and abs(dest[1] - float(dbms_dest["lng"])) < 0.002
-        )
+        is_peak = True
+        if depart_at:
+            try:
+                hour = datetime.fromisoformat(depart_at).astimezone(IST).hour
+                is_peak = (8 <= hour < 11) or (17 <= hour < 21)
+            except ValueError:
+                is_peak = True
 
-        if is_golden_demo:
+        if is_golden_demo_route(origin, dest):
             drive_eta = int(routes["DRIVE"]["eta_min"])
             drive_km = float(routes["DRIVE"]["distance_km"])
             two_eta = int(routes["TWO_WHEELER"]["eta_min"])
@@ -100,12 +154,15 @@ class MockRouteProvider:
             walk_eta = int(routes["WALK_TO_STATION"]["eta_min"])
         else:
             straight_km = _haversine_km(origin[0], origin[1], dest[0], dest[1])
-            drive_km = round(max(2.5, straight_km * 1.38), 1)
-            two_km = round(max(2.3, straight_km * 1.30), 1)
-            drive_eta = max(12, round((drive_km / 22.0) * 60.0))
-            two_eta = max(10, round((two_km / 29.0) * 60.0))
-            bus_eta = max(15, round((drive_km / 17.0) * 60.0))
-            bus_walk = 10
+            drive_km = round(max(2.0, straight_km * 1.35), 1)
+            two_km = round(max(1.8, straight_km * 1.28), 1)
+            drive_speed = 18.5 if is_peak else 25.0
+            two_speed = 26.0 if is_peak else 31.0
+            bus_speed = 14.5 if is_peak else 19.0
+            drive_eta = max(10, round((drive_km / drive_speed) * 60.0))
+            two_eta = max(8, round((two_km / two_speed) * 60.0))
+            bus_eta = max(14, round((drive_km / bus_speed) * 60.0))
+            bus_walk = 9
             walk_eta = 7
 
         results: list[dict[str, Any]] = []
