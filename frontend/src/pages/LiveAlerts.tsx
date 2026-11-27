@@ -28,6 +28,7 @@ import {
   useNextTrip,
   usePatchMessage,
   usePendingMessage,
+  useRules,
   useSimulateLate,
 } from "@/hooks/useSafarApi";
 import { ApiError, api } from "@/lib/api";
@@ -39,6 +40,7 @@ const WAVEFORM_HEIGHTS = [12, 20, 28, 16, 24, 32, 14, 22, 28, 24, 16, 26, 30, 12
 export default function LiveAlerts() {
   const { showToast } = useToast();
   const tripQuery = useNextTrip();
+  const rulesQuery = useRules();
   const pendingQuery = usePendingMessage();
   const markLeft = useMarkLeft();
   const fastForward = useFastForward();
@@ -69,14 +71,15 @@ export default function LiveAlerts() {
   const handlePlayDispatch = async () => {
     if (!trip) return;
     setPlaying(true);
+    const lang = rulesQuery.data?.voiceLanguage ?? "en-IN";
     try {
-      const voice = await api.getVoiceAlert(trip.tripId);
-      const ok = await playVoiceAlert(voice.text, voice.audioUrl);
+      const voice = await api.getVoiceAlert(trip.tripId, lang);
+      const ok = await playVoiceAlert(voice.text, voice.audioUrl, lang);
       if (!ok) {
-        speakBrowserFallback(voice.text);
+        speakBrowserFallback(voice.text, lang);
       }
     } catch {
-      speakBrowserFallback(`Time to leave. ${trip.explanation}`);
+      speakBrowserFallback(`Time to leave. ${trip.explanation}`, lang);
     } finally {
       window.setTimeout(() => setPlaying(false), 1800);
     }

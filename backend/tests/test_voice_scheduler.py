@@ -95,3 +95,15 @@ async def test_scheduler_fast_forward_and_single_late_draft() -> None:
     res = await execute_job(trip.trip_id, "rescore", repo=repo, hub=hub)
     assert res["ok"] is True
     clock.reset_demo_clock()
+
+
+def test_multilingual_speech_formatting_hindi_and_kannada() -> None:
+    hi = format_speech_text("कृपया 9:05 AM पर निकलें। किराया ₹45 और समय 38 min है।", lang="hi-IN")
+    assert "सुबह नौ बजकर पाँच मिनट" in hi
+    assert "45 रुपये" in hi
+    assert "38 मिनट" in hi
+
+    kn = format_speech_text("9:05 AMಕ್ಕೆ ಹೊರಡಿ. ದರ ₹45, ಸಮಯ 38 min.", lang="kn-IN")
+    assert "ಬೆಳಗ್ಗೆ ಒಂಬತ್ತು ಗಂಟೆ ಐದು ನಿಮಿಷ" in kn
+    assert "45 ರೂಪಾಯಿ" in kn
+    assert "38 ನಿಮಿಷ" in kn

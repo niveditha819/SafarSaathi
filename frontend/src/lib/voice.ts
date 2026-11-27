@@ -1,4 +1,7 @@
+import type { VoiceLanguage } from "./types";
+
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || "/api").replace(/\/$/, "");
+let currentAudio: HTMLAudioElement | null = null;
 
 const ONES = [
   "zero",
@@ -69,13 +72,25 @@ export function formatForSpeech(text: string): string {
   return spoken;
 }
 
-function pickPreferredVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
+function pickPreferredVoice(
+  voices: SpeechSynthesisVoice[],
+  lang: VoiceLanguage = "en-IN",
+): SpeechSynthesisVoice | null {
+  const targetPrefix = lang.split("-")[0].toLowerCase();
+  const namePattern =
+    lang === "hi-IN"
+      ? /swara|madhur|lekha|kalpana|hemant|google हिन्दी/i
+      : lang === "kn-IN"
+        ? /sapna|gagan|google ಕನ್ನಡ/i
+        : /neerja|heera|aditi|veena|monika|raveena|prabhat/i;
+
   const priorities = [
-    (v: SpeechSynthesisVoice) => /neerja|heera|aditi|veena|monika|raveena/i.test(v.name),
+    (v: SpeechSynthesisVoice) => namePattern.test(v.name),
     (v: SpeechSynthesisVoice) =>
-      v.lang.toLowerCase() === "en-in" && /natural|google|microsoft/i.test(v.name),
+      v.lang.toLowerCase() === lang.toLowerCase() && /natural|google|microsoft/i.test(v.name),
+    (v: SpeechSynthesisVoice) => v.lang.toLowerCase() === lang.toLowerCase(),
+    (v: SpeechSynthesisVoice) => v.lang.toLowerCase().startsWith(targetPrefix),
     (v: SpeechSynthesisVoice) => v.lang.toLowerCase().startsWith("en-in"),
-    (v: SpeechSynthesisVoice) => /natural|google/i.test(v.name) && v.lang.toLowerCase().startsWith("en"),
     (v: SpeechSynthesisVoice) => v.lang.toLowerCase().startsWith("en"),
   ];
   for (const matcher of priorities) {
@@ -85,31 +100,47 @@ function pickPreferredVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoic
   return voices[0] ?? null;
 }
 
-export function speakBrowserFallback(text: string): void {
+export function speakBrowserFallback(text: string, lang: VoiceLanguage = "en-IN"): void {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio = null;
+  }
   window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(formatForSpeech(text));
+  const formatted = lang === "en-IN" ? formatForSpeech(text) : text;
+  const utterance = new SpeechSynthesisUtterance(formatted);
   const voices = window.speechSynthesis.getVoices?.() ?? [];
-  const chosen = pickPreferredVoice(voices);
+  const chosen = pickPreferredVoice(voices, lang);
   if (chosen) {
     utterance.voice = chosen;
   }
-  utterance.lang = chosen?.lang || "en-IN";
-  utterance.rate = 0.96;
-  utterance.pitch = 1.02;
+  utterance.lang = chosen?.lang || lang;
+  utterance.rate = 0.94;
+  utterance.pitch = 1.0;
   window.speechSynthesis.speak(utterance);
 }
 
-export async function playVoiceAlert(text: string, audioUrl: string | null): Promise<boolean> {
+export async function playVoiceAlert(
+  text: string,
+  audioUrl: string | null,
+  lang: VoiceLanguage = "en-IN",
+): Promise<boolean> {
   if (audioUrl) {
     try {
+      if (currentAudio) {
+        currentAudio.pause();
+      }
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
       const audio = new Audio(resolveAudioUrl(audioUrl));
+      currentAudio = audio;
       await audio.play();
       return true;
     } catch {
       return false;
     }
   }
-  speakBrowserFallback(text);
+  speakBrowserFallback(text, lang);
   return true;
 }

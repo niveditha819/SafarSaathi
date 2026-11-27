@@ -110,6 +110,16 @@ async def test_events_today_history_and_voice_endpoint() -> None:
         voice = (await client.get(f"/api/voice/alert/{trip['tripId']}")).json()
         assert voice["audioUrl"] is None
         assert "Time to leave." in voice["text"]
+        hi_voice = (await client.get(f"/api/voice/alert/{trip['tripId']}?lang=hi-IN")).json()
+        assert hi_voice["lang"] == "hi-IN" and "मेट्रो" in hi_voice["text"]
+        kn_voice = (await client.get(f"/api/voice/alert/{trip['tripId']}?lang=kn-IN")).json()
+        assert kn_voice["lang"] == "kn-IN" and "ಮೆಟ್ರೋ" in kn_voice["text"]
+        speak_res = (
+            await client.post(
+                "/api/voice/speak", json={"text": "Leave at 9:05 AM", "lang": "en-IN"}
+            )
+        ).json()
+        assert speak_res["lang"] == "en-IN"
         hist = (await client.get("/api/history")).json()
         assert len(hist) >= 1
         links = (await client.get("/api/rides/links")).json()

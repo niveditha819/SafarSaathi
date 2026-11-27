@@ -42,7 +42,14 @@ import {
 } from "@/hooks/useSafarApi";
 import { ApiError, api } from "@/lib/api";
 import { formatInr, formatMinutes, formatTime, modeLabel } from "@/lib/format";
+import type { VoiceLanguage } from "@/lib/types";
 import { playVoiceAlert, speakBrowserFallback } from "@/lib/voice";
+
+const VOICE_LANG_CHOICES: { id: VoiceLanguage; short: string; label: string }[] = [
+  { id: "en-IN", short: "EN", label: "Indian English" },
+  { id: "hi-IN", short: "हिन्दी", label: "Hindi" },
+  { id: "kn-IN", short: "ಕನ್ನಡ", label: "Kannada" },
+];
 
 export default function Dashboard() {
   const { showToast } = useToast();
@@ -61,6 +68,8 @@ export default function Dashboard() {
   const [presenterMode, setPresenterMode] = useState(false);
   const [matrixView, setMatrixView] = useState<"ranked" | "raw">("ranked");
   const [voiceModalOpen, setVoiceModalOpen] = useState(false);
+  const [voiceLang, setVoiceLang] = useState<VoiceLanguage>("en-IN");
+  const [spokenLine, setSpokenLine] = useState<string | null>(null);
 
   useEffect(() => {
     document.title = "Next Trip · SafarSaathi";
@@ -79,6 +88,12 @@ export default function Dashboard() {
   const trip = tripQuery.data;
   const rules = rulesQuery.data;
   const demoMode = healthQuery.data?.demoMode ?? false;
+
+  useEffect(() => {
+    if (rules?.voiceLanguage) {
+      setVoiceLang(rules.voiceLanguage);
+    }
+  }, [rules?.voiceLanguage]);
 
   const speechSupported =
     typeof window !== "undefined" &&
@@ -118,15 +133,21 @@ export default function Dashboard() {
     rec.start();
   };
 
-  const playVoiceForTrip = async (tripId: string, fallbackText: string) => {
+  const playVoiceForTrip = async (
+    tripId: string,
+    fallbackText: string,
+    lang: VoiceLanguage = voiceLang,
+  ) => {
     try {
-      const voice = await api.getVoiceAlert(tripId);
-      const played = await playVoiceAlert(voice.text || fallbackText, voice.audioUrl);
+      const voice = await api.getVoiceAlert(tripId, lang);
+      const textToSpeak = voice.text || fallbackText;
+      setSpokenLine(lang === "en-IN" ? null : textToSpeak);
+      const played = await playVoiceAlert(textToSpeak, voice.audioUrl, lang);
       if (!played) {
-        speakBrowserFallback(voice.text || fallbackText);
+        speakBrowserFallback(textToSpeak, lang);
       }
     } catch {
-      speakBrowserFallback(fallbackText);
+      speakBrowserFallback(fallbackText, lang);
     }
   };
 
@@ -370,7 +391,7 @@ export default function Dashboard() {
                   </div>
 
                   {/* Verified Explanation Quote Box */}
-                  <div className="rounded-lg bg-inverse-surface/90 p-3.5 flex items-start justify-between gap-3">
+                  <div className="rounded-lg bg-inverse-surface/90 p-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0">
                       <Bot className="h-5 w-5 text-tertiary-fixed shrink-0 mt-0.5" aria-hidden="true" />
                       <div>
@@ -386,18 +407,47 @@ export default function Dashboard() {
                         <p aria-live="polite" className="mt-1 text-sm text-white italic">
                           “{trip.explanation}”
                         </p>
+                        {spokenLine && (
+                          <p className="mt-1.5 text-xs text-tertiary-fixed">{spokenLine}</p>
+                        )}
                       </div>
                     </div>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => void playVoiceForTrip(trip.tripId, trip.explanation)}
-                      aria-label="Play Monika voice alert"
-                      className="shrink-0"
-                    >
-                      <Volume2 className="h-4 w-4" aria-hidden="true" />
-                      <span>Play</span>
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <div
+                        className="inline-flex rounded-lg border border-outline-variant/40 bg-primary-container p-0.5"
+                        role="group"
+                        aria-label="Voice language"
+                      >
+                        {VOICE_LANG_CHOICES.map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            title={opt.label}
+                            onClick={() => {
+                              setVoiceLang(opt.id);
+                              void playVoiceForTrip(trip.tripId, trip.explanation, opt.id);
+                            }}
+                            className={`rounded-md px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                              voiceLang === opt.id
+                                ? "bg-tertiary-fixed text-primary-container"
+                                : "text-on-primary-container hover:text-white"
+                            }`}
+                          >
+                            {opt.short}
+                          </button>
+                        ))}
+                      </div>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => void playVoiceForTrip(trip.tripId, trip.explanation, voiceLang)}
+                        aria-label="Play voice alert"
+                        className="shrink-0"
+                      >
+                        <Volume2 className="h-4 w-4" aria-hidden="true" />
+                        <span>Play</span>
+                      </Button>
+                    </div>
                   </div>
 
                   {/* Action Controls */}

@@ -15,8 +15,37 @@ import { useToast } from "@/components/ui/useToast";
 import { useResetDemo, useRules, useSaveRules } from "@/hooks/useSafarApi";
 import { ApiError, api } from "@/lib/api";
 import { formatInr, formatMinutes, modeLabel } from "@/lib/format";
-import type { Mode, Rules } from "@/lib/types";
-import { speakBrowserFallback } from "@/lib/voice";
+import type { Mode, Rules, VoiceLanguage } from "@/lib/types";
+import { playVoiceAlert, speakBrowserFallback } from "@/lib/voice";
+
+const VOICE_LANGUAGES: {
+  id: VoiceLanguage;
+  label: string;
+  voiceLabel: string;
+  sample: string;
+}[] = [
+  {
+    id: "en-IN",
+    label: "Indian English",
+    voiceLabel: "Neerja Expressive · Indian English",
+    sample:
+      "Time to leave. Hey, it's raining outside, so head out around 9:05 AM from Kengeri and catch the Metro to Koramangala. It'll take about 38 minutes and cost around ₹45.",
+  },
+  {
+    id: "hi-IN",
+    label: "हिन्दी (Hindi)",
+    voiceLabel: "Swara Neural · Natural Hindi",
+    sample:
+      "नमस्ते, अब निकलने का समय हो गया है। बाहर बारिश हो रही है, तो कृपया 9:05 AM पर केंगेरी से निकलें और कोरमंगला जाने के लिए मेट्रो लें। पूरा सफ़र करीब 38 मिनट का होगा और किराया लगभग ₹45 लगेगा।",
+  },
+  {
+    id: "kn-IN",
+    label: "ಕನ್ನಡ (Kannada)",
+    voiceLabel: "Sapna Neural · Natural Kannada",
+    sample:
+      "ನಮಸ್ಕಾರ, ಈಗ ಹೊರಡುವ ಸಮಯವಾಗಿದೆ. ಹೊರಗೆ ಮಳೆ ಬರುತ್ತಿದೆ, ಹಾಗಾಗಿ 9:05 AMಕ್ಕೆ ಕೆಂಗೇರಿಯಿಂದ ಹೊರಟು ಕೋರಮಂಗಲ ತಲುಪಲು ಮೆಟ್ರೋ ತೆಗೆದುಕೊಳ್ಳಿ. ಪ್ರಯಾಣ ಸುಮಾರು 38 ನಿಮಿಷ ಆಗುತ್ತದೆ ಮತ್ತು ಟಿಕೆಟ್ ದರ ₹45 ಆಗಬಹುದು.",
+  },
+];
 
 const ALL_MODES: Mode[] = ["METRO", "AUTO", "CAB", "BIKE_TAXI", "BUS"];
 
@@ -312,27 +341,61 @@ export default function Settings() {
                 }
               >
                 <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-container-low p-4">
-                    <div>
-                      <span className="font-mono-metric text-[10px] uppercase text-outline block">
-                        ElevenLabs TTS Agent Voice
-                      </span>
-                      <p className="text-sm font-semibold text-on-surface">
-                        Monika (Indian English, Calm &amp; Natural)
-                      </p>
+                  <div className="rounded-xl bg-surface-container-low p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <span className="font-mono-metric text-[10px] uppercase text-outline block">
+                          Human Neural Voice &amp; Language
+                        </span>
+                        <p className="text-sm font-semibold text-on-surface">
+                          {
+                            (
+                              VOICE_LANGUAGES.find(
+                                (v) => v.id === (form.voiceLanguage ?? "en-IN"),
+                              ) ?? VOICE_LANGUAGES[0]
+                            ).voiceLabel
+                          }
+                        </p>
+                      </div>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={async () => {
+                          const lang = form.voiceLanguage ?? "en-IN";
+                          const cfg =
+                            VOICE_LANGUAGES.find((v) => v.id === lang) ?? VOICE_LANGUAGES[0];
+                          try {
+                            const res = await api.speakSample(cfg.sample, lang);
+                            const played = await playVoiceAlert(res.text, res.audioUrl, lang);
+                            if (!played) {
+                              speakBrowserFallback(cfg.sample, lang);
+                            }
+                          } catch {
+                            speakBrowserFallback(cfg.sample, lang);
+                          }
+                        }}
+                      >
+                        <Volume2 className="h-4 w-4 text-secondary" aria-hidden="true" />
+                        <span>Test Audio Sample</span>
+                      </Button>
                     </div>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() =>
-                        speakBrowserFallback(
-                          "It is raining outside, so please leave at 9:05 AM and take the Metro. Your trip will take 38 minutes and cost ₹45.",
-                        )
-                      }
-                    >
-                      <Volume2 className="h-4 w-4 text-secondary" aria-hidden="true" />
-                      <span>Test Audio Sample</span>
-                    </Button>
+
+                    <div className="flex flex-wrap gap-2" role="group" aria-label="Voice language">
+                      {VOICE_LANGUAGES.map((v) => {
+                        const active = (form.voiceLanguage ?? "en-IN") === v.id;
+                        return (
+                          <Chip
+                            key={v.id}
+                            selected={active}
+                            onClick={() =>
+                              setForm((p) => (p ? { ...p, voiceLanguage: v.id } : p))
+                            }
+                          >
+                            {v.label}
+                          </Chip>
+                        );
+                      })}
+                    </div>
                   </div>
 
                   <Toggle

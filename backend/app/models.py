@@ -86,6 +86,9 @@ class TripSchema(CamelModel):
     updated_at: datetime
 
 
+VoiceLanguage = Literal["en-IN", "hi-IN", "kn-IN"]
+
+
 class RulesSchema(CamelModel):
     max_budget_inr: int = Field(ge=50, le=5000)
     preferred_modes: list[Mode]
@@ -94,7 +97,13 @@ class RulesSchema(CamelModel):
     max_walk_min: int = Field(ge=3, le=30)
     rain_avoid_two_wheeler: bool
     voice_enabled: bool
+    voice_language: VoiceLanguage = "en-IN"
     home_label: str = Field(min_length=1, max_length=120)
+
+
+class VoiceSpeakRequest(CamelModel):
+    text: str = Field(min_length=1, max_length=600)
+    lang: VoiceLanguage = "en-IN"
 
 
 class LateMessageSchema(CamelModel):

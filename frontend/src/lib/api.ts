@@ -9,6 +9,7 @@ import type {
   TravelOption,
   Trip,
   TripEvent,
+  VoiceLanguage,
 } from "./types";
 
 const BASE = (import.meta.env.VITE_API_BASE_URL || "/api").replace(/\/$/, "");
@@ -132,10 +133,16 @@ export const api = {
 
   getAppQuotes: () => request<RideAppQuote[]>("/rides/quotes"),
 
-  getVoiceAlert: (tripId: string) =>
-    request<{ audioUrl: string | null; text: string }>(
-      `/voice/alert/${encodeURIComponent(tripId)}`,
+  getVoiceAlert: (tripId: string, lang?: VoiceLanguage) =>
+    request<{ audioUrl: string | null; text: string; lang?: VoiceLanguage }>(
+      `/voice/alert/${encodeURIComponent(tripId)}${lang ? `?lang=${encodeURIComponent(lang)}` : ""}`,
     ),
+
+  speakSample: (text: string, lang: VoiceLanguage) =>
+    request<{ audioUrl: string | null; text: string; lang: VoiceLanguage }>("/voice/speak", {
+      method: "POST",
+      body: JSON.stringify({ text, lang }),
+    }),
 
   getActiveAlert: () => request<ActiveAlert | null>("/alerts/active"),
 

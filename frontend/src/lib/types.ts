@@ -70,6 +70,8 @@ export interface Trip {
   updatedAt: string;
 }
 
+export type VoiceLanguage = "en-IN" | "hi-IN" | "kn-IN";
+
 export interface Rules {
   maxBudgetInr: number;
   preferredModes: Mode[];
@@ -78,6 +80,7 @@ export interface Rules {
   maxWalkMin: number;
   rainAvoidTwoWheeler: boolean;
   voiceEnabled: boolean;
+  voiceLanguage?: VoiceLanguage;
   homeLabel: string;
 }
 
