@@ -281,8 +281,8 @@ Errors: `{"error": {"code": "STRING", "message": "human text"}}` with the correc
 | Phase | Title | Status | Notes |
 | --- | --- | --- | --- |
 | 0 | Repo scaffold & tooling | ✅ Done | Ruff, mypy, pytest, eslint, tsc, vitest, :8000 & :5173 green |
-| 1 | UI shell, design system & header | ⬜ Not started | |
-| 2 | Decision engine | ⬜ Not started | |
+| 1 | UI shell, design system & header | ✅ Done | TopNav, HeaderHero, all 6 pages on mock data, 17 Vitest tests green |
+| 2 | Decision engine | ✅ Done | Golden test (0.0185 / 0.4939 / 0.785, 09:14 & 09:05), 99% cov, mypy --strict |
 | 3 | MCP servers: route & weather | ⬜ Not started | |
 | 4 | MCP servers: transit, ride & notify | ⬜ Not started | |
 | 5 | Backend API & repository | ⬜ Not started | |

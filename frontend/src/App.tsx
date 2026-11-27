@@ -1,16 +1,46 @@
+import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
+import { AppShell } from "@/components/layout/AppShell";
+import { Card } from "@/components/ui/Card";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { ToastProvider } from "@/components/ui/Toast";
+
+const Dashboard = lazy(() => import("@/pages/Dashboard"));
+const Compare = lazy(() => import("@/pages/Compare"));
+const History = lazy(() => import("@/pages/History"));
+const Settings = lazy(() => import("@/pages/Settings"));
+const Onboarding = lazy(() => import("@/pages/Onboarding"));
+const NotFound = lazy(() => import("@/pages/NotFound"));
+
+function PageFallback() {
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <Card>
+        <div className="space-y-4">
+          <Skeleton className="h-8 w-56" />
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-12 w-40" />
+        </div>
+      </Card>
+    </div>
+  );
+}
 
 export function App() {
   return (
-    <Routes>
-      <Route
-        path="/"
-        element={
-          <main className="min-h-screen flex items-center justify-center p-6">
-            <h1 className="text-2xl font-bold text-brand-700">SafarSaathi — scaffold OK</h1>
-          </main>
-        }
-      />
-    </Routes>
+    <ToastProvider>
+      <Suspense fallback={<PageFallback />}>
+        <Routes>
+          <Route element={<AppShell demo />}>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/compare" element={<Compare />} />
+            <Route path="/history" element={<History />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/onboarding" element={<Onboarding />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+      </Suspense>
+    </ToastProvider>
   );
 }

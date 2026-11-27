@@ -1,0 +1,7 @@
+{
+  "METRO": { "offpeak": 0.95, "peak": 0.95, "peak_rain": 0.93 },
+  "BUS": { "offpeak": 0.75, "peak": 0.60, "peak_rain": 0.50 },
+  "CAB": { "offpeak": 0.85, "peak": 0.65, "peak_rain": 0.50 },
+  "AUTO": { "offpeak": 0.85, "peak": 0.70, "peak_rain": 0.55 },
+  "BIKE_TAXI": { "offpeak": 0.90, "peak": 0.80, "peak_rain": 0.60 }
+}
