@@ -1,6 +1,7 @@
-import { BellRing } from "lucide-react";
+import { BellRing, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { HeaderHero } from "@/components/layout/HeaderHero";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
@@ -234,6 +235,40 @@ export default function Settings() {
                 </div>
               </Card>
             </div>
+
+            <Card
+              header={
+                <div className="flex items-center justify-between w-full">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="h-5 w-5 text-brand-600" aria-hidden="true" />
+                    <h2 className="text-lg font-semibold text-ink-900">
+                      Safety &amp; plan control
+                    </h2>
+                  </div>
+                  <Badge variant="brand">Free plan · ₹0</Badge>
+                </div>
+              }
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-ink-700">
+                <div className="rounded-control border border-line bg-surface-alt p-4">
+                  <p className="font-semibold text-ink-900">Advice &amp; approval only (Active)</p>
+                  <p className="mt-1 text-ink-500">
+                    SafarSaathi never books rides or sends messages automatically. Outbound Gmail
+                    messages require your explicit Approve click and a one-time HMAC token.
+                  </p>
+                </div>
+                <div className="rounded-control border border-line bg-surface-alt p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-semibold text-ink-900">SafarSaathi Pro (₹49 / month)</p>
+                    <Badge variant="neutral">Post-MVP</Badge>
+                  </div>
+                  <p className="mt-1 text-ink-500">
+                    Auto-book rides strictly under your ₹ budget cap, ElevenLabs voice alerts, and
+                    live trip sharing with family. We never sell location data or show ads.
+                  </p>
+                </div>
+              </div>
+            </Card>
 
             {isDirty && saved && (
               <div className="sticky bottom-20 md:bottom-6 z-30 flex items-center justify-between gap-4 rounded-card border border-brand-200 bg-surface px-5 py-3.5 shadow-pop">

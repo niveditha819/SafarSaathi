@@ -78,6 +78,13 @@ export const handlers = [
   }),
   http.get("/api/history", () => HttpResponse.json(MOCK_HISTORY)),
   http.post("/api/rides/screenshot", () => HttpResponse.json(MOCK_OPTIONS)),
+  http.get("/api/rides/links", () =>
+    HttpResponse.json({
+      uber: { label: "opens app", url: "https://m.uber.com/ul/" },
+      ola: { label: "opens app", url: "https://book.olacabs.com/" },
+      rapido: { label: "opens app", url: "https://www.rapido.bike/" },
+    }),
+  ),
   http.get("/api/voice/alert/:id", () =>
     HttpResponse.json({ audioUrl: null, text: `Time to leave. ${MOCK_TRIP.explanation}` }),
   ),

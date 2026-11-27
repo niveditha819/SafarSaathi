@@ -108,3 +108,14 @@ export interface ActiveAlert {
   tripId: string;
   firedAt: string;
 }
+
+export interface RideDeepLink {
+  label: string;
+  url: string;
+}
+
+export interface RideLinks {
+  uber: RideDeepLink;
+  ola: RideDeepLink;
+  rapido: RideDeepLink;
+}

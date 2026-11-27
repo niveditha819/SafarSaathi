@@ -1,5 +1,6 @@
-import { Clock, IndianRupee, MapPin, Sparkles, Volume2 } from "lucide-react";
+import { Clock, IndianRupee, MapPin, Sparkles, TrendingDown, Volume2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { formatInr, formatMinutes, formatTime, modeLabel } from "@/lib/format";
@@ -33,6 +34,9 @@ export function TripCard({
       window.speechSynthesis.speak(utterance);
     }
   };
+
+  const surgingAlt = trip.options.find((o) => o.surge && o.costInr > trip.best.costInr);
+  const savedAmount = surgingAlt ? surgingAlt.costInr - trip.best.costInr : 0;
 
   return (
     <Card className="space-y-5">
@@ -96,6 +100,12 @@ export function TripCard({
           <span className="tabular-nums">{formatInr(trip.best.costInr)}</span>
         </span>
         <WeatherChip rainProb={trip.weather.rainProb} precipMmH={trip.weather.precipMmH} />
+        {savedAmount > 0 && (
+          <Badge variant="success">
+            <TrendingDown className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="tabular-nums">Saved {formatInr(savedAmount)} vs surge</span>
+          </Badge>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-3 pt-1">

@@ -112,3 +112,5 @@ async def test_events_today_history_and_voice_endpoint() -> None:
         assert "Time to leave." in voice["text"]
         hist = (await client.get("/api/history")).json()
         assert len(hist) >= 1
+        links = (await client.get("/api/rides/links")).json()
+        assert "uber" in links and "ola" in links and "rapido" in links

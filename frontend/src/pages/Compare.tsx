@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Upload } from "lucide-react";
+import { ArrowLeftRight, ExternalLink, Upload } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { HeaderHero } from "@/components/layout/HeaderHero";
 import { OptionRow } from "@/components/trip/OptionRow";
@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/useToast";
-import { useNextTrip, useUploadScreenshot } from "@/hooks/useSafarApi";
+import { useNextTrip, useRideLinks, useUploadScreenshot } from "@/hooks/useSafarApi";
 import { ApiError } from "@/lib/api";
 
 type CompareFilter = "ALL" | "CHEAPEST" | "FASTEST";
@@ -19,6 +19,7 @@ const MAX_SIZE_BYTES = 5 * 1024 * 1024;
 export default function Compare() {
   const { showToast } = useToast();
   const tripQuery = useNextTrip();
+  const rideLinksQuery = useRideLinks();
   const uploadMutation = useUploadScreenshot();
   const [filter, setFilter] = useState<CompareFilter>("ALL");
 
@@ -134,6 +135,41 @@ export default function Compare() {
             </div>
           )}
         </Card>
+
+        {rideLinksQuery.data && (
+          <Card
+            header={
+              <div>
+                <h2 className="text-lg font-semibold text-ink-900">Check live app fares</h2>
+                <p className="text-sm text-ink-500">
+                  Open Uber, Ola, or Rapido directly — then upload a screenshot above to compare
+                  with live surge prices.
+                </p>
+              </div>
+            }
+          >
+            <div className="flex flex-wrap gap-3">
+              {(
+                [
+                  ["Uber", rideLinksQuery.data.uber],
+                  ["Ola", rideLinksQuery.data.ola],
+                  ["Rapido", rideLinksQuery.data.rapido],
+                ] as const
+              ).map(([name, link]) => (
+                <a
+                  key={name}
+                  href={link.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-11 items-center gap-2 rounded-control border border-line bg-surface px-4 text-sm font-medium text-ink-900 hover:bg-surface-alt transition-colors"
+                >
+                  <span>Open {name}</span>
+                  <ExternalLink className="h-4 w-4 text-ink-500" aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          </Card>
+        )}
       </div>
     </div>
   );

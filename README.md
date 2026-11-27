@@ -2,7 +2,16 @@
 
 **Know when to leave. Know how to go.**
 
-SafarSaathi is an AI travel buddy for Bengaluru commuters built by **Team 4 BIT (JSS Academy of Technical Education)** for wHACKiest 2026. It reads your Google Calendar, checks live traffic, rain, Namma Metro GTFS timings, and ride fares, picks the optimal mode with a **deterministic Python engine**, explains it concisely with Claude, speaks alerts via ElevenLabs, and sends running-late apology emails **only after explicit user approval**.
+SafarSaathi is an AI travel buddy for Bengaluru commuters built by **Team 4 BIT** (JSS Academy of Technical Education · Track 1 · Team ID `92598f0d`) for **wHACKiest 2026** (Ramaiah Institute of Technology / CodeRIT). It reads your Google Calendar, checks live traffic, rain, Namma Metro GTFS timings, and ride fares, picks the optimal mode with a **deterministic Python engine**, explains it concisely with Claude, speaks alerts via ElevenLabs, and sends running-late apology emails **only after explicit user approval**.
+
+### Team 4 BIT
+
+| Role | Name | USN |
+| --- | --- | --- |
+| Lead | Niveditha HN | `1JS25IS075` |
+| Member | Khushbu Kumari | `1JS25IS054` |
+| Member | Pooja Shakar Nagarkatte | `1JS25IS081` |
+| Member | Pavanashree N | `1JS25IS080` |
 
 ## Core invariants
 

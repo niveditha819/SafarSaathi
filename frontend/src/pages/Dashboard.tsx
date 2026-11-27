@@ -3,6 +3,7 @@ import {
   Clock,
   EyeOff,
   MapPinOff,
+  Mic,
   Send,
   ShieldCheck,
   SlidersHorizontal,
@@ -55,7 +56,46 @@ export default function Dashboard() {
   const askTrip = useAskTrip();
 
   const [askText, setAskText] = useState("");
+  const [listening, setListening] = useState(false);
   const [presenterMode, setPresenterMode] = useState(false);
+
+  const speechSupported =
+    typeof window !== "undefined" &&
+    ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
+
+  const handleVoiceAsk = () => {
+    const win = window as unknown as {
+      SpeechRecognition?: new () => {
+        lang: string;
+        onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+        onerror: (() => void) | null;
+        onend: (() => void) | null;
+        start: () => void;
+      };
+      webkitSpeechRecognition?: new () => {
+        lang: string;
+        onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+        onerror: (() => void) | null;
+        onend: (() => void) | null;
+        start: () => void;
+      };
+    };
+    const Rec = win.SpeechRecognition || win.webkitSpeechRecognition;
+    if (!Rec) return;
+    const rec = new Rec();
+    rec.lang = "en-IN";
+    setListening(true);
+    rec.onresult = (ev) => {
+      const spoken = ev.results[0]?.[0]?.transcript ?? "";
+      if (spoken) {
+        setAskText(spoken);
+        void askTrip.mutateAsync(spoken);
+      }
+    };
+    rec.onerror = () => setListening(false);
+    rec.onend = () => setListening(false);
+    rec.start();
+  };
 
   useEffect(() => {
     document.title = "Dashboard · SafarSaathi";
@@ -198,16 +238,31 @@ export default function Dashboard() {
                   value={askText}
                   onChange={(e) => setAskText(e.target.value)}
                 />
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="sm"
-                  loading={askTrip.isPending}
-                  disabled={!askText.trim() || askTrip.isPending}
-                >
-                  <Send className="h-4 w-4" aria-hidden="true" />
-                  <span>Plan trip</span>
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="sm"
+                    loading={askTrip.isPending}
+                    disabled={!askText.trim() || askTrip.isPending}
+                  >
+                    <Send className="h-4 w-4" aria-hidden="true" />
+                    <span>Plan trip</span>
+                  </Button>
+                  {speechSupported && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleVoiceAsk}
+                      aria-label="Ask by voice"
+                      disabled={listening || askTrip.isPending}
+                    >
+                      <Mic className="h-4 w-4 text-brand-600" aria-hidden="true" />
+                      <span>{listening ? "Listening…" : "Voice"}</span>
+                    </Button>
+                  )}
+                </div>
               </form>
             </Card>
 

@@ -14,6 +14,27 @@ MAX_BYTES = 5 * 1024 * 1024
 ALLOWED_MIMES = {"image/png", "image/jpeg", "image/webp"}
 
 
+@router.get("/rides/links")
+async def get_ride_links(
+    user_id: str = Depends(get_current_user_id),
+    repo: Repo = Depends(get_repository),
+    hub: McpHub = Depends(get_hub),
+) -> dict[str, object]:
+    user = repo.get_user(user_id)
+    home = user["home"]
+    trip = repo.get_latest_trip(user_id)
+    dest_query = trip.event.location if trip else "Koramangala, Bengaluru"
+    geo = await hub.call("route", "geocode", query=dest_query)
+    return await hub.call(
+        "ride",
+        "deep_links",
+        origin_lat=float(home["lat"]),
+        origin_lng=float(home["lng"]),
+        dest_lat=float(geo["lat"]),
+        dest_lng=float(geo["lng"]),
+    )
+
+
 @router.post(
     "/rides/screenshot",
     response_model=list[TravelOptionSchema],

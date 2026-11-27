@@ -11,6 +11,7 @@ export const KEYS = {
   pendingMessage: ["pendingMessage"] as const,
   history: ["history"] as const,
   activeAlert: ["activeAlert"] as const,
+  rideLinks: ["rideLinks"] as const,
 };
 
 export function useHealth() {
@@ -140,6 +141,14 @@ export function useUploadScreenshot() {
       qc.invalidateQueries({ queryKey: KEYS.nextTrip });
       qc.invalidateQueries({ queryKey: KEYS.history });
     },
+  });
+}
+
+export function useRideLinks() {
+  return useQuery({
+    queryKey: KEYS.rideLinks,
+    queryFn: api.getRideLinks,
+    staleTime: 5 * 60_000,
   });
 }
 
