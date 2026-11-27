@@ -19,7 +19,7 @@ export default function Onboarding() {
   const navigate = useNavigate();
   const { showToast } = useToast();
   const [step, setStep] = useState(1);
-  const [homeLabel, setHomeLabel] = useState("JSS hostel");
+  const [homeLabel, setHomeLabel] = useState("Kengeri");
 
   useEffect(() => {
     document.title = "Onboarding · SafarSaathi";

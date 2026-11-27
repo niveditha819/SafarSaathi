@@ -207,7 +207,7 @@ export default function Dashboard() {
             <div className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full border-2 border-secondary" aria-hidden="true" />
               <span className="font-semibold text-on-surface">
-                {rules?.homeLabel ?? "JSS hostel"}
+                {rules?.homeLabel ?? "Kengeri"}
               </span>
               <ArrowRight className="h-3.5 w-3.5 text-outline" aria-hidden="true" />
               <MapPin className="h-3.5 w-3.5 text-error" aria-hidden="true" />
@@ -703,7 +703,7 @@ export default function Dashboard() {
                 <circle cx="300" cy="28" r="6" fill="#ba1a1a" />
               </svg>
               <div className="mt-2 flex items-center justify-between font-mono-metric text-[11px] text-on-surface-variant">
-                <span>{rules?.homeLabel ?? "JSS hostel"}</span>
+                <span>{rules?.homeLabel ?? "Kengeri"}</span>
                 <span>→</span>
                 <span className="truncate max-w-[140px]">
                   {trip?.event.location ?? "Koramangala"}

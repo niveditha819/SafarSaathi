@@ -29,7 +29,7 @@ export function TopNav({
   simClockIso,
   onFastForward,
   onResetDemo,
-  homeLabel = "JSS hostel, Bengaluru",
+  homeLabel = "Kengeri, Bengaluru",
 }: TopNavProps) {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);

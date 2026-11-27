@@ -4,7 +4,7 @@
     "name": "Niveditha",
     "email": "demo@safarsaathi.app",
     "home": {
-      "label": "JSS hostel",
+      "label": "Kengeri",
       "lat": 12.9033,
       "lng": 77.4996
     }
@@ -17,7 +17,7 @@
     "max_walk_min": 15,
     "rain_avoid_two_wheeler": true,
     "voice_enabled": true,
-    "home_label": "JSS hostel"
+    "home_label": "Kengeri"
   },
   "events": [
     {

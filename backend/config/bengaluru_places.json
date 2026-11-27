@@ -1,5 +1,5 @@
 [
-  { "aliases": ["jss", "jss hostel", "uttarahalli", "kengeri"], "formatted": "JSS hostel, Bengaluru", "lat": 12.9033, "lng": 77.4996 },
+  { "aliases": ["kengeri", "jss", "jss hostel", "uttarahalli"], "formatted": "Kengeri, Bengaluru", "lat": 12.9033, "lng": 77.4996 },
   { "aliases": ["koramangala", "sony world", "forum"], "formatted": "Koramangala, Bengaluru", "lat": 12.9352, "lng": 77.6245 },
   { "aliases": ["indiranagar", "100 ft road", "cmh road"], "formatted": "Indiranagar, Bengaluru", "lat": 12.9719, "lng": 77.6412 },
   { "aliases": ["hsr", "hsr layout"], "formatted": "HSR Layout, Bengaluru", "lat": 12.9116, "lng": 77.6474 },

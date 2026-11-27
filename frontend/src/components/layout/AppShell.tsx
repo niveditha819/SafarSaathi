@@ -71,7 +71,7 @@ export function AppShell() {
 
   const demoMode = healthQuery.data?.demoMode ?? false;
   const offlineBanner = healthQuery.isError;
-  const homeLabel = rules?.homeLabel ? `${rules.homeLabel}, Bengaluru` : "JSS hostel, Bengaluru";
+  const homeLabel = rules?.homeLabel ? `${rules.homeLabel}, Bengaluru` : "Kengeri, Bengaluru";
 
   const handleBellClick = () => {
     if (pendingMessage) {

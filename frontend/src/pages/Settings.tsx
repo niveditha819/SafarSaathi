@@ -326,7 +326,7 @@ export default function Settings() {
                       size="sm"
                       onClick={() =>
                         speakBrowserFallback(
-                          "It's raining. Leave at 9:05 AM and take the metro. 38 minutes, 45 rupees.",
+                          "It is raining outside, so please leave at 9:05 AM and take the Metro. Your trip will take 38 minutes and cost ₹45.",
                         )
                       }
                     >
@@ -422,7 +422,7 @@ export default function Settings() {
               >
                 <div className="space-y-2.5 text-xs">
                   {[
-                    { name: "JSS / BIT Campus", addr: "Uttarahalli · Primary Origin", tag: "PRIMARY" },
+                    { name: "Kengeri", addr: "Primary Home Anchor, Bengaluru", tag: "PRIMARY" },
                     { name: "Koramangala 4th Block", addr: "DBMS Class & Tech Hub", tag: "WEEKDAYS" },
                     { name: "Indiranagar 100ft Rd", addr: "Project Lab & Metro Hub", tag: "SAVED" },
                   ].map((hub) => (

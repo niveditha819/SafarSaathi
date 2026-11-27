@@ -8,6 +8,7 @@ import {
   priceSourceLabel,
   reasonText,
 } from "./format";
+import { formatForSpeech } from "./voice";
 
 describe("format utilities", () => {
   it("formats IST times in 12-hour uppercase AM/PM without leading zero", () => {
@@ -41,5 +42,15 @@ describe("format utilities", () => {
     expect(priceSourceLabel("table")).toBe("Estimated");
     expect(reasonText("RAIN_SAFE")).toMatch(/rain/i);
     expect(reasonText("SURGE_AVOIDED")).toMatch(/surge/i);
+  });
+
+  it("formats times, currency, and durations into natural spoken English", () => {
+    const spoken = formatForSpeech(
+      "It is raining, so leave at 9:05 AM and take the metro. Your trip will take 38 min and cost ₹45.",
+    );
+    expect(spoken).toContain("nine oh five A M");
+    expect(spoken).toContain("38 minutes");
+    expect(spoken).toContain("45 rupees");
+    expect(formatForSpeech("Class starts at 10:00 AM")).toContain("ten A M");
   });
 });

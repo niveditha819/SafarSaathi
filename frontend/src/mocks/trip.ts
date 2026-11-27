@@ -108,7 +108,7 @@ export const MOCK_TRIP: Trip = {
   best: MOCK_OPTIONS[0],
   leaveAt: istTodayIso("09:05"),
   explanation:
-    "It's raining and cabs are surging. Leave at 9:05 and take the metro — 38 min, ₹45.",
+    "It's raining and cabs are surging, so leave at 9:05 AM and take the metro. Your trip will take 38 min and cost ₹45.",
   reasonCodes: ["RAIN_SAFE", "SURGE_AVOIDED", "CHEAPEST", "FASTEST"],
   options: MOCK_OPTIONS,
   weather: {
@@ -127,7 +127,7 @@ export const MOCK_RULES: Rules = {
   maxWalkMin: 15,
   rainAvoidTwoWheeler: true,
   voiceEnabled: true,
-  homeLabel: "JSS hostel",
+  homeLabel: "Kengeri",
 };
 
 export const MOCK_LATE_MESSAGE: LateMessage = {

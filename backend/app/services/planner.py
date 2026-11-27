@@ -33,7 +33,8 @@ def format_template_explanation(
 ) -> str:
     local = leave_at.astimezone(IST)
     hour12 = local.hour % 12 or 12
-    time_str = f"{hour12}:{local.minute:02d}"
+    meridiem = "AM" if local.hour < 12 else "PM"
+    time_str = f"{hour12}:{local.minute:02d} {meridiem}"
     mode_word = {
         Mode.METRO: "metro",
         Mode.BUS: "bus",
@@ -41,8 +42,15 @@ def format_template_explanation(
         Mode.AUTO: "auto",
         Mode.BIKE_TAXI: "bike taxi",
     }[best_mode]
-    prefix = "It's raining. " if raining else ""
-    return f"{prefix}Leave at {time_str} and take the {mode_word}. {eta_min} min, ₹{cost_inr}."
+    if raining:
+        return (
+            f"It's raining, so leave at {time_str} and take the {mode_word}. "
+            f"Your trip will take {eta_min} min and cost ₹{cost_inr}."
+        )
+    return (
+        f"Leave at {time_str} and take the {mode_word}. "
+        f"Your trip will take {eta_min} min and cost ₹{cost_inr}."
+    )
 
 
 def _to_engine_rules(rules: RulesSchema) -> Rules:

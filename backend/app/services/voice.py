@@ -1,5 +1,6 @@
 import hashlib
 import logging
+import re
 from pathlib import Path
 from typing import Protocol
 
@@ -20,6 +21,38 @@ VOICE_ALIASES: dict[str, str] = {
     "monika sogam": DEFAULT_MONIKA_VOICE_ID,
 }
 
+_TIME_RE = re.compile(r"\b(\d{1,2}):(\d{2})(?:\s*(AM|PM))?\b", re.IGNORECASE)
+_ONES = [
+    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+    "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen",
+    "seventeen", "eighteen", "nineteen",
+]
+_TENS = ["", "", "twenty", "thirty", "forty", "fifty"]
+
+
+def _num_to_words(n: int) -> str:
+    if n < 20:
+        return _ONES[n]
+    tens, rem = divmod(n, 10)
+    return _TENS[tens] if rem == 0 else f"{_TENS[tens]} {_ONES[rem]}"
+
+
+def _replace_time_match(match: re.Match[str]) -> str:
+    hour = int(match.group(1))
+    minute = int(match.group(2))
+    ampm = match.group(3)
+    hour12 = (hour % 12) or 12 if hour > 12 or hour == 0 else hour
+    hour_words = _num_to_words(hour12)
+    if minute == 0:
+        min_words = "o'clock" if not ampm else ""
+    elif minute < 10:
+        min_words = f"oh {_ONES[minute]}"
+    else:
+        min_words = _num_to_words(minute)
+    suffix = f" {ampm.upper()[0]} {ampm.upper()[1]}" if ampm else ""
+    joined = f"{hour_words} {min_words}".strip()
+    return f"{joined}{suffix}"
+
 
 def resolve_voice_id(voice_id: str) -> str:
     cleaned = voice_id.strip()
@@ -29,8 +62,12 @@ def resolve_voice_id(voice_id: str) -> str:
 
 
 def format_speech_text(text: str) -> str:
-    """Normalise currency/abbreviations so TTS reads naturally."""
-    return text.replace("₹", "rupees ").replace(" min", " minutes")
+    """Convert times (9:05 AM -> nine oh five A M), currency, and units to full spoken phrases."""
+    spoken = _TIME_RE.sub(_replace_time_match, text)
+    spoken = re.sub(r"₹\s*([\d,]+)", lambda m: f"{m.group(1).replace(',', '')} rupees", spoken)
+    spoken = re.sub(r"\b(\d+)\s*min\b", r"\1 minutes", spoken, flags=re.IGNORECASE)
+    spoken = spoken.replace("—", ", ").replace("·", ", ")
+    return spoken
 
 
 class AudioStore(Protocol):

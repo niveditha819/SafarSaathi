@@ -18,6 +18,7 @@ from app.services.voice import (
     DEFAULT_MONIKA_VOICE_ID,
     ElevenLabsVoice,
     LocalAudioStore,
+    format_speech_text,
     resolve_voice_id,
 )
 
@@ -26,6 +27,16 @@ def test_monika_voice_alias_resolution() -> None:
     assert resolve_voice_id("") == DEFAULT_MONIKA_VOICE_ID
     assert resolve_voice_id("minica") == DEFAULT_MONIKA_VOICE_ID
     assert resolve_voice_id("Monica") == DEFAULT_MONIKA_VOICE_ID
+
+
+def test_speech_text_formats_time_and_currency_naturally() -> None:
+    spoken = format_speech_text(
+        "Time to leave. Leave at 9:05 AM for DBMS class at 10:00 AM. It takes 38 min and costs ₹45."
+    )
+    assert "nine oh five A M" in spoken
+    assert "ten A M" in spoken
+    assert "38 minutes" in spoken
+    assert "45 rupees" in spoken
 
 
 @respx.mock
