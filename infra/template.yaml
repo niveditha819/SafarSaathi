@@ -1,0 +1,185 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: SafarSaathi serverless API, DynamoDB single table, S3 cache, and EventBridge Scheduler
+
+Parameters:
+  DemoMode:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: Run with demo fixtures (true) or live external providers (false)
+  FrontendOrigin:
+    Type: String
+    Default: "http://localhost:5173"
+    Description: Amplify frontend origin for Lambda Function URL CORS (no trailing slash)
+  SecretsId:
+    Type: String
+    Default: ""
+    Description: Optional AWS Secrets Manager name or ARN holding API keys
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures:
+      - arm64
+    MemorySize: 1024
+
+Resources:
+  SafarSaathiTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: safarsaathi
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+        - AttributeName: GSI1SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: GSI1
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+            - AttributeName: GSI1SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+
+  AssetsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireTempAssetsAfterOneDay
+            Status: Enabled
+            ExpirationInDays: 1
+
+  SafarSaathiScheduleGroup:
+    Type: AWS::Scheduler::ScheduleGroup
+    Properties:
+      Name: safarsaathi
+
+  ScheduledFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend
+      Handler: lambda_handler.scheduled_handler
+      Timeout: 60
+      Environment:
+        Variables:
+          APP_ENV: prod
+          DEMO_MODE: !Ref DemoMode
+          USE_DYNAMO: "true"
+          DDB_TABLE: !Ref SafarSaathiTable
+          AUDIO_BUCKET: !Ref AssetsBucket
+          SECRETS_ID: !Ref SecretsId
+          TZ: Asia/Kolkata
+          FRONTEND_ORIGIN: !Ref FrontendOrigin
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SafarSaathiTable
+        - S3CrudPolicy:
+            BucketName: !Ref AssetsBucket
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action:
+                - secretsmanager:GetSecretValue
+              Resource: "*"
+
+  SchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: scheduler.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: InvokeScheduledFunction
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt ScheduledFunction.Arn
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend
+      Handler: lambda_handler.handler
+      Timeout: 30
+      FunctionUrlConfig:
+        AuthType: NONE
+        Cors:
+          AllowOrigins:
+            - !Ref FrontendOrigin
+          AllowMethods:
+            - "*"
+          AllowHeaders:
+            - content-type
+            - authorization
+      Environment:
+        Variables:
+          APP_ENV: prod
+          DEMO_MODE: !Ref DemoMode
+          USE_DYNAMO: "true"
+          DDB_TABLE: !Ref SafarSaathiTable
+          AUDIO_BUCKET: !Ref AssetsBucket
+          SECRETS_ID: !Ref SecretsId
+          TZ: Asia/Kolkata
+          FRONTEND_ORIGIN: !Ref FrontendOrigin
+          SCHEDULER_ROLE_ARN: !GetAtt SchedulerRole.Arn
+          SCHEDULED_FUNCTION_ARN: !GetAtt ScheduledFunction.Arn
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SafarSaathiTable
+        - S3CrudPolicy:
+            BucketName: !Ref AssetsBucket
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action:
+                - secretsmanager:GetSecretValue
+              Resource: "*"
+            - Effect: Allow
+              Action:
+                - scheduler:CreateSchedule
+                - scheduler:DeleteSchedule
+                - scheduler:UpdateSchedule
+              Resource: "*"
+            - Effect: Allow
+              Action:
+                - iam:PassRole
+              Resource: !GetAtt SchedulerRole.Arn
+
+Outputs:
+  ApiUrl:
+    Description: Lambda Function URL for SafarSaathi API
+    Value: !GetAtt ApiFunctionUrl.FunctionUrl
+  TableName:
+    Description: DynamoDB single table name
+    Value: !Ref SafarSaathiTable
+  BucketName:
+    Description: S3 bucket for temporary audio and screenshots
+    Value: !Ref AssetsBucket

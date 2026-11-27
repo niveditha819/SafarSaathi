@@ -1,9 +1,45 @@
+import json
+import logging
+import os
 from functools import lru_cache
 from pathlib import Path
 
+import boto3
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_ENV = Path(__file__).resolve().parents[2] / ".env"
+logger = logging.getLogger(__name__)
+
+_SECRET_KEYS = (
+    "ANTHROPIC_API_KEY",
+    "GOOGLE_MAPS_API_KEY",
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "GOOGLE_REFRESH_TOKEN",
+    "ELEVENLABS_API_KEY",
+    "ELEVENLABS_VOICE_ID",
+    "APPROVAL_SECRET",
+    "VAPID_PRIVATE_KEY",
+)
+
+
+def _overlay_aws_secret(secrets_id: str, aws_region: str) -> None:
+    if not secrets_id:
+        return
+    try:
+        client = boto3.client("secretsmanager", region_name=aws_region)
+        resp = client.get_secret_value(SecretId=secrets_id)
+        raw = resp.get("SecretString")
+        if not raw:
+            return
+        data = json.loads(raw)
+        if isinstance(data, dict):
+            for key in _SECRET_KEYS:
+                val = data.get(key)
+                if isinstance(val, str) and val and not os.environ.get(key):
+                    os.environ[key] = val
+    except Exception as exc:
+        logger.warning("Failed to load Secrets Manager secret %s: %s", secrets_id, exc)
 
 
 class Settings(BaseSettings):
@@ -64,4 +100,8 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
+    secrets_id = os.environ.get("SECRETS_ID", "")
+    aws_region = os.environ.get("AWS_REGION", "ap-south-1")
+    if secrets_id:
+        _overlay_aws_secret(secrets_id, aws_region)
     return Settings()

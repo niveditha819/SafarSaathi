@@ -1,5 +1,16 @@
 import "@testing-library/jest-dom/vitest";
-import { vi } from "vitest";
+import { setupServer } from "msw/node";
+import { afterAll, afterEach, beforeAll, vi } from "vitest";
+import { handlers, resetMswState } from "./mswHandlers";
+
+export const server = setupServer(...handlers);
+
+beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+afterEach(() => {
+  server.resetHandlers();
+  resetMswState();
+});
+afterAll(() => server.close());
 
 if (typeof window !== "undefined") {
   Object.defineProperty(window, "speechSynthesis", {

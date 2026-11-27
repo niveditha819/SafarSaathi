@@ -1,24 +1,30 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { App } from "./App";
 
 function renderRoute(initialEntry: string) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <MemoryRouter
-      initialEntries={[initialEntry]}
-      future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-    >
-      <App />
-    </MemoryRouter>,
+    <QueryClientProvider client={qc}>
+      <MemoryRouter
+        initialEntries={[initialEntry]}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+      >
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 
 describe("App routes", () => {
   it("renders Dashboard hero and trip card", async () => {
     renderRoute("/");
-    expect(await screen.findByRole("heading", { name: /Good morning, Niveditha/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /DBMS class/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: /Good morning, Niveditha/i }),
+    ).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /DBMS class/i })).toBeInTheDocument();
   });
 
   it("renders Compare page with all 5 modes", async () => {
@@ -26,18 +32,20 @@ describe("App routes", () => {
     expect(
       await screen.findByRole("heading", { name: /Compare every way to go/i }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Hidden: raining")).toBeInTheDocument();
+    expect(await screen.findByText("Hidden: raining")).toBeInTheDocument();
     expect(screen.getByText("Walk over 15 min")).toBeInTheDocument();
   });
 
   it("renders History page", async () => {
     renderRoute("/history");
     expect(await screen.findByRole("heading", { name: /Your trips/i })).toBeInTheDocument();
+    expect(await screen.findByText(/trip\.planned/i)).toBeInTheDocument();
   });
 
   it("renders Settings page", async () => {
     renderRoute("/settings");
     expect(await screen.findByRole("heading", { name: /Your travel rules/i })).toBeInTheDocument();
+    expect(await screen.findByText(/Budget & timing/i)).toBeInTheDocument();
   });
 
   it("renders Onboarding page", async () => {

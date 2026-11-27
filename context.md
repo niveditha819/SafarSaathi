@@ -287,10 +287,10 @@ Errors: `{"error": {"code": "STRING", "message": "human text"}}` with the correc
 | 4 | MCP servers: transit, ride & notify | ✅ Done | GTFS index + fixture feed, fare table + OCR, approval-gated notify |
 | 5 | Backend API & repository | ✅ Done | MemoryRepo + DynamoRepo (moto), McpHub, planner, all /api routers |
 | 6 | AI agent orchestrator & calendar | ✅ Done | Calendar MCP, LlmClient, validate.py, Orchestrator + fallbacks |
-| 7 | Frontend ↔ backend integration | ⬜ Not started | |
-| 8 | Alerts, voice, running-late & approval | ⬜ Not started | |
-| 9 | Polish, accessibility & demo mode | ⬜ Not started | |
-| 10 | AWS deployment | ⬜ Not started | |
+| 7 | Frontend ↔ backend integration | ✅ Done | TanStack Query hooks, api.ts, live pages, MSW v2 integration tests |
+| 8 | Alerts, voice, running-late & approval | ✅ Done | ElevenLabs/mock voice, APScheduler/EventBridge, Web Push SW, fast-forward |
+| 9 | Polish, accessibility & demo mode | ✅ Done | ErrorBoundary, Shift+D presenter mode, README & DEMO_SCRIPT, offline banner |
+| 10 | AWS deployment | ⚠️ Done with known issues | SAM template, Lambda handler, Amplify config, scripts & DEPLOY.md ready; live AWS deploy & `sam build` pending user AWS/SAM CLI |
 
 Status values: ⬜ Not started · 🟨 In progress · ✅ Done · ⚠️ Done with known issues (list them).
 
@@ -301,3 +301,4 @@ Status values: ⬜ Not started · 🟨 In progress · ✅ Done · ⚠️ Done wi
 | 2026-11-26 | — | Build kit created; stack and engine spec frozen | Align all phases |
 | 2026-11-27 | 0 | `requires-python >=3.11` locally with system Python 3.11.9 (`uv sync --python ...`); Lambda remains Python 3.12 | Windows App Control blocked uv-downloaded CPython 3.12 DLLs in AppData |
 | 2026-11-27 | 0 | Root `package.json` uses `concurrently` + `cross-env` and `python -m uv` | Portable parallel dev runner across Windows & Unix |
+| 2026-11-27 | 10 | Prod MCP servers run in-process inside `ApiFunction` Lambda (`MCP_*_URL` blank) | Reliability and zero cold-start fan-out for hackathon MVP |

@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import { AppShell } from "@/components/layout/AppShell";
 import { Card } from "@/components/ui/Card";
+import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ToastProvider } from "@/components/ui/Toast";
 
@@ -28,19 +29,21 @@ function PageFallback() {
 
 export function App() {
   return (
-    <ToastProvider>
-      <Suspense fallback={<PageFallback />}>
-        <Routes>
-          <Route element={<AppShell demo />}>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/compare" element={<Compare />} />
-            <Route path="/history" element={<History />} />
-            <Route path="/settings" element={<Settings />} />
-            <Route path="/onboarding" element={<Onboarding />} />
-            <Route path="*" element={<NotFound />} />
-          </Route>
-        </Routes>
-      </Suspense>
-    </ToastProvider>
+    <ErrorBoundary>
+      <ToastProvider>
+        <Suspense fallback={<PageFallback />}>
+          <Routes>
+            <Route element={<AppShell />}>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/compare" element={<Compare />} />
+              <Route path="/history" element={<History />} />
+              <Route path="/settings" element={<Settings />} />
+              <Route path="/onboarding" element={<Onboarding />} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
+          </Routes>
+        </Suspense>
+      </ToastProvider>
+    </ErrorBoundary>
   );
 }

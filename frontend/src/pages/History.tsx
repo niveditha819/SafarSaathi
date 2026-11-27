@@ -4,18 +4,21 @@ import { HeaderHero } from "@/components/layout/HeaderHero";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { useHistory } from "@/hooks/useSafarApi";
 import { formatIstDayGroup, formatTime } from "@/lib/format";
 import type { HistoryItem } from "@/lib/types";
-import { MOCK_HISTORY } from "@/mocks/trip";
 
 export default function History() {
+  const historyQuery = useHistory();
+
   useEffect(() => {
     document.title = "History · SafarSaathi";
   }, []);
 
-  const items: HistoryItem[] = MOCK_HISTORY;
-
   const grouped = useMemo(() => {
+    const items = historyQuery.data ?? [];
     const map = new Map<string, HistoryItem[]>();
     for (const item of items) {
       const label = formatIstDayGroup(item.ts);
@@ -24,7 +27,7 @@ export default function History() {
       map.set(label, list);
     }
     return Array.from(map.entries());
-  }, [items]);
+  }, [historyQuery.data]);
 
   return (
     <div>
@@ -34,7 +37,26 @@ export default function History() {
       />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 mt-6 lg:-mt-12 space-y-6">
-        {grouped.length === 0 ? (
+        {historyQuery.isLoading ? (
+          <Card>
+            <div className="space-y-3">
+              <Skeleton className="h-14 w-full" />
+              <Skeleton className="h-14 w-full" />
+              <Skeleton className="h-14 w-full" />
+            </div>
+          </Card>
+        ) : historyQuery.isError ? (
+          <Card>
+            <ErrorState
+              message={
+                historyQuery.error instanceof Error
+                  ? historyQuery.error.message
+                  : "Could not load history."
+              }
+              onRetry={() => historyQuery.refetch()}
+            />
+          </Card>
+        ) : grouped.length === 0 ? (
           <Card>
             <EmptyState
               icon={HistoryIcon}
