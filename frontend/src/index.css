@@ -1,50 +1,111 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Hanken Grotesk", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Brand — deep teal: trust, transit */
-  --color-brand-50:  #effaf8;
-  --color-brand-100: #d7f2ed;
-  --color-brand-200: #b0e4db;
-  --color-brand-500: #14a38e;
-  --color-brand-600: #0f8573;
-  --color-brand-700: #0d6b5e;
-  --color-brand-900: #0a3f38;
+  /* Stitch Urban Mobility System Tokens */
+  --color-surface: #f8f9ff;
+  --color-surface-bright: #f8f9ff;
+  --color-surface-dim: #cbdbf5;
+  --color-surface-alt: #eff4ff;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #eff4ff;
+  --color-surface-container: #e5eeff;
+  --color-surface-container-high: #dce9ff;
+  --color-surface-container-highest: #d3e4fe;
 
-  /* Accent — saffron: alerts, highlights (sparingly) */
-  --color-accent-100: #fff4d6;
-  --color-accent-500: #f5a524;
-  --color-accent-600: #d98a0b;
+  --color-on-surface: #0b1c30;
+  --color-on-surface-variant: #45464d;
+  --color-inverse-surface: #213145;
+  --color-inverse-on-surface: #eaf1ff;
+  --color-outline: #76777d;
+  --color-outline-variant: #c6c6cd;
 
-  /* Ink & surfaces */
-  --color-ink-900: #0f172a;
+  --color-primary: #0f172a;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #131b2e;
+  --color-on-primary-container: #94a3b8;
+  --color-secondary: #006398;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #5bb8fe;
+  --color-on-secondary-container: #00476e;
+  --color-secondary-fixed: #cce5ff;
+  --color-on-secondary-fixed: #001d31;
+
+  --color-tertiary-container: #002114;
+  --color-on-tertiary-container: #069669;
+  --color-tertiary-fixed: #85f8c4;
+  --color-tertiary-fixed-dim: #68dba9;
+  --color-on-tertiary-fixed: #002114;
+
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  /* Compatibility Brand & Ink Tokens */
+  --color-brand-50: #ecfdf5;
+  --color-brand-100: #d1fae5;
+  --color-brand-200: #a7f3d0;
+  --color-brand-500: #059669;
+  --color-brand-600: #069669;
+  --color-brand-700: #047857;
+  --color-brand-900: #002114;
+
+  --color-accent-100: #fef3c7;
+  --color-accent-500: #f59e0b;
+  --color-accent-600: #d97706;
+
+  --color-ink-900: #0b1c30;
   --color-ink-700: #334155;
   --color-ink-500: #64748b;
   --color-ink-300: #cbd5e1;
-  --color-surface:     #ffffff;
-  --color-surface-alt: #f6f8fa;
-  --color-line:        #e5e9ef;
+  --color-line: #e2e8f0;
 
-  /* Status */
-  --color-success-600: #15803d;
-  --color-warning-600: #b45309;
-  --color-danger-600:  #b91c1c;
-  --color-info-600:    #1d4ed8;
+  --color-success-600: #059669;
+  --color-warning-600: #d97706;
+  --color-danger-600: #ba1a1a;
+  --color-info-600: #0284c7;
 
-  /* Mode colours (icons/chips only) */
-  --color-mode-metro: #7c3aed;
-  --color-mode-bus:   #2563eb;
-  --color-mode-cab:   #0f172a;
-  --color-mode-auto:  #ca8a04;
-  --color-mode-bike:  #db2777;
+  /* Mode colours */
+  --color-mode-metro: #059669;
+  --color-mode-bus: #0284c7;
+  --color-mode-cab: #0f172a;
+  --color-mode-auto: #d97706;
+  --color-mode-bike: #db2777;
 
-  --radius-card: 16px;
-  --radius-control: 10px;
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px rgb(15 23 42 / 0.06);
-  --shadow-pop:  0 12px 40px rgb(15 23 42 / 0.18);
+  --radius-card: 14px;
+  --radius-control: 8px;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 12px rgb(15 23 42 / 0.04);
+  --shadow-pop: 0 12px 40px rgb(15 23 42 / 0.16);
 }
 
-html { font-family: var(--font-sans); color: var(--color-ink-900); background: var(--color-surface-alt); }
-:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; border-radius: 6px; }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+html {
+  font-family: var(--font-sans);
+  color: var(--color-on-surface);
+  background: var(--color-surface);
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-metric {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import type { ReactNode } from "react";
 
-export type BadgeVariant = "neutral" | "brand" | "success" | "warning" | "danger" | "accent";
+export type BadgeVariant = "neutral" | "brand" | "success" | "warning" | "danger" | "accent" | "info";
 
 export interface BadgeProps {
   variant?: BadgeVariant;
@@ -14,8 +14,9 @@ const BADGE_CLASSES: Record<BadgeVariant, string> = {
   brand: "bg-brand-50 text-brand-700 border-brand-200",
   success: "bg-brand-50 text-success-600 border-brand-200",
   warning: "bg-accent-100 text-warning-600 border-accent-500/30",
-  danger: "bg-surface-alt text-danger-600 border-danger-600/30",
+  danger: "bg-error-container text-on-error-container border-danger-600/30",
   accent: "bg-accent-100 text-accent-600 border-accent-500/30",
+  info: "bg-secondary-fixed text-on-secondary-fixed border-secondary/20",
 };
 
 export function Badge({ variant = "neutral", className, children }: BadgeProps) {

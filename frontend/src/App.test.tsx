@@ -47,7 +47,9 @@ describe("App routes", () => {
 
   it("renders Settings page", async () => {
     renderRoute("/settings");
-    expect(await screen.findByRole("heading", { name: /Your travel rules/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: /Commute Rules & Policy Matrix/i }),
+    ).toBeInTheDocument();
     expect(await screen.findByText(/Budget & timing/i)).toBeInTheDocument();
   });
 
@@ -59,6 +61,20 @@ describe("App routes", () => {
     expect(screen.getByText("₹0")).toBeInTheDocument();
     expect(screen.getByText("₹49")).toBeInTheDocument();
     expect(screen.getByText("Per employee")).toBeInTheDocument();
+  });
+
+  it("renders Live Alert & Late Flow page", async () => {
+    renderRoute("/alerts");
+    expect(await screen.findByRole("heading", { name: /Time to Leave Now/i })).toBeInTheDocument();
+    expect(screen.getByText(/ElevenLabs Voice Dispatch/i)).toBeInTheDocument();
+  });
+
+  it("renders Calendar & Schedule page", async () => {
+    renderRoute("/calendar");
+    expect(
+      await screen.findByRole("heading", { name: /Transit Schedule & Calendar/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Hackathon Time Machine Simulator/i)).toBeInTheDocument();
   });
 
   it("renders Onboarding page", async () => {

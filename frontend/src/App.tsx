@@ -7,6 +7,8 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { ToastProvider } from "@/components/ui/Toast";
 
 const Dashboard = lazy(() => import("@/pages/Dashboard"));
+const LiveAlerts = lazy(() => import("@/pages/LiveAlerts"));
+const CalendarSchedule = lazy(() => import("@/pages/CalendarSchedule"));
 const Compare = lazy(() => import("@/pages/Compare"));
 const History = lazy(() => import("@/pages/History"));
 const Settings = lazy(() => import("@/pages/Settings"));
@@ -36,6 +38,8 @@ export function App() {
           <Routes>
             <Route element={<AppShell />}>
               <Route path="/" element={<Dashboard />} />
+              <Route path="/alerts" element={<LiveAlerts />} />
+              <Route path="/calendar" element={<CalendarSchedule />} />
               <Route path="/compare" element={<Compare />} />
               <Route path="/history" element={<History />} />
               <Route path="/pricing" element={<Pricing />} />
