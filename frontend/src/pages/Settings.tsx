@@ -238,36 +238,60 @@ export default function Settings() {
 
             <Card
               header={
-                <div className="flex items-center justify-between w-full">
+                <div className="flex flex-wrap items-center justify-between gap-2 w-full">
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="h-5 w-5 text-brand-600" aria-hidden="true" />
                     <h2 className="text-lg font-semibold text-ink-900">
-                      Safety &amp; plan control
+                      Safety &amp; plans
                     </h2>
                   </div>
-                  <Badge variant="brand">Free plan · ₹0</Badge>
+                  <Badge variant="brand">Current: Free · ₹0</Badge>
                 </div>
               }
             >
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-ink-700">
-                <div className="rounded-control border border-line bg-surface-alt p-4">
-                  <p className="font-semibold text-ink-900">Advice &amp; approval only (Active)</p>
-                  <p className="mt-1 text-ink-500">
-                    SafarSaathi never books rides or sends messages automatically. Outbound Gmail
-                    messages require your explicit Approve click and a one-time HMAC token.
-                  </p>
-                </div>
-                <div className="rounded-control border border-line bg-surface-alt p-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-ink-700">
+                <div className="rounded-control border border-brand-200 bg-brand-50 p-4 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-semibold text-ink-900">SafarSaathi Pro (₹49 / month)</p>
+                    <p className="font-semibold text-ink-900">Free</p>
+                    <Badge variant="brand">Active · ₹0</Badge>
+                  </div>
+                  <p className="text-lg font-bold tabular-nums text-ink-900">₹0</p>
+                  <ul className="space-y-1 text-[13px] text-ink-700">
+                    <li>• Leave-now alerts &amp; approval-gated late messages</li>
+                    <li>• Compare all 5 modes side by side</li>
+                    <li>• Advice only — never books without your OK</li>
+                  </ul>
+                </div>
+
+                <div className="rounded-control border border-line bg-surface-alt p-4 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-semibold text-ink-900">Pro</p>
                     <Badge variant="neutral">Post-MVP</Badge>
                   </div>
-                  <p className="mt-1 text-ink-500">
-                    Auto-book rides strictly under your ₹ budget cap, ElevenLabs voice alerts, and
-                    live trip sharing with family. We never sell location data or show ads.
-                  </p>
+                  <p className="text-lg font-bold tabular-nums text-ink-900">₹49 / month</p>
+                  <ul className="space-y-1 text-[13px] text-ink-700">
+                    <li>• Auto-book rides strictly under your ₹ limit</li>
+                    <li>• Natural ElevenLabs voice alerts</li>
+                    <li>• Share live trip with family</li>
+                  </ul>
+                </div>
+
+                <div className="rounded-control border border-line bg-surface-alt p-4 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-semibold text-ink-900">Business (Companies)</p>
+                    <Badge variant="neutral">B2B</Badge>
+                  </div>
+                  <p className="text-lg font-bold text-ink-900">Per employee</p>
+                  <ul className="space-y-1 text-[13px] text-ink-700">
+                    <li>• Teams reach the office on time</li>
+                    <li>• Company commute &amp; surge-savings reports</li>
+                    <li>• Privacy-first: zero ad tracking or data resale</li>
+                  </ul>
                 </div>
               </div>
+              <p className="mt-4 text-xs text-ink-500">
+                Our promise: SafarSaathi never sells location data and never shows ads.
+              </p>
             </Card>
 
             {isDirty && saved && (

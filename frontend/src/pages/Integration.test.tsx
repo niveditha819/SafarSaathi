@@ -49,6 +49,8 @@ describe("Frontend integration flows (MSW)", () => {
     const saveBtn = await screen.findByRole("button", { name: /Save changes/i });
     await user.click(saveBtn);
     expect(await screen.findByText("Rules saved")).toBeInTheDocument();
+    expect(screen.getByText(/₹49 \/ month/i)).toBeInTheDocument();
+    expect(screen.getByText(/Business \(Companies\)/i)).toBeInTheDocument();
   });
 
   it("opens LateMessageSheet on LATE alert and approves message once", async () => {
